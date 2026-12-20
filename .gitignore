@@ -1,0 +1,24 @@
+# Flutter / Dart build artifacts
+.dart_tool/
+.packages
+build/
+pubspec.overrides.yaml
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Secrets & local environment config (NEVER commit real keys)
+.env
+.env.json
+*.env.local
+android/key.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Generated localization (re-run flutter gen-l10n)
+# lib/l10n/generated/
