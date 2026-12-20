@@ -503,6 +503,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errInvalidEmail => 'Enter a valid email address';
 
   @override
+  String get errInvalidPhone => 'Enter a valid 10-digit mobile number';
+
+  @override
+  String get errInvalidNumber => 'Enter a valid amount (0 or more)';
+
+  @override
+  String get errEndDateBeforeStart => 'End date cannot be before start date';
+
+  @override
   String get errPasswordShort => 'Password must be at least 6 characters';
 
   @override

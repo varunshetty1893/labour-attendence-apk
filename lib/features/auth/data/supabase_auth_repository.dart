@@ -62,6 +62,13 @@ class SupabaseAuthRepository implements AuthRepository {
     if (user == null) {
       throw const AuthException('Account creation failed. Please try again.');
     }
+    if (res.session == null) {
+      throw const AuthException(
+        'Account created! Please check your email inbox to confirm before signing in.',
+        statusCode: '400',
+        code: 'email_not_confirmed',
+      );
+    }
     return user;
   }
 

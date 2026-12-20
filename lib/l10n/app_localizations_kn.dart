@@ -503,6 +503,16 @@ class AppLocalizationsKn extends AppLocalizations {
   String get errInvalidEmail => 'ಸರಿಯಾದ ಇಮೇಲ್ ನಮೂದಿಸಿ';
 
   @override
+  String get errInvalidPhone => 'ಸರಿಯಾದ 10-ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ನಮೂದಿಸಿ';
+
+  @override
+  String get errInvalidNumber => 'ಸರಿಯಾದ ಮೊತ್ತವನ್ನು ನಮೂದಿಸಿ (0 ಅಥವಾ ಹೆಚ್ಚು)';
+
+  @override
+  String get errEndDateBeforeStart =>
+      'ಅಂತ್ಯ ದಿನಾಂಕವು ಪ್ರಾರಂಭ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬಾರದು';
+
+  @override
   String get errPasswordShort => 'ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳಿರಬೇಕು';
 
   @override

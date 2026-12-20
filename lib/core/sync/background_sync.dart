@@ -13,13 +13,13 @@ class BackgroundSyncScheduler {
   static Future<void> initializeAndRegister(
     void Function() callbackDispatcher,
   ) async {
-    await Workmanager().initialize(callbackDispatcher, isInDebugMode: false);
+    await Workmanager().initialize(callbackDispatcher);
     await Workmanager().registerPeriodicTask(
       kPaintTrackSyncTask,
       kPaintTrackSyncTask,
       frequency: const Duration(minutes: 15),
       constraints: Constraints(networkType: NetworkType.connected),
-      existingWorkPolicy: ExistingWorkPolicy.keep,
+      existingWorkPolicy: ExistingPeriodicWorkPolicy.keep,
     );
   }
 

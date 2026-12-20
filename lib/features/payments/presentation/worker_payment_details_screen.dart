@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:paint_track/l10n/app_localizations.dart';
 import '../../../core/constants/app_enums.dart';
+import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/big_button.dart';
 
@@ -45,6 +46,7 @@ class _WorkerPaymentDetailsScreenState
           padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -78,16 +80,14 @@ class _WorkerPaymentDetailsScreenState
                   controller: _amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
-                    labelText: l10n.amountPaid,
+                    labelText: FormValidators.requiredLabel(l10n.amountPaid),
                     prefixText: '₹ ',
                   ),
-                  validator: (v) {
-                    final parsed = MoneyUtils.parseRupeesToPaise(v ?? '');
-                    if (parsed == null || parsed <= 0) {
-                      return l10n.errAmountPositive;
-                    }
-                    return null;
-                  },
+                  validator: (v) => FormValidators.positiveRupees(
+                    v,
+                    errRequired: l10n.errRequired,
+                    errPositive: l10n.errAmountPositive,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Text(

@@ -1067,6 +1067,24 @@ abstract class AppLocalizations {
   /// **'Enter a valid email address'**
   String get errInvalidEmail;
 
+  /// No description provided for @errInvalidPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid 10-digit mobile number'**
+  String get errInvalidPhone;
+
+  /// No description provided for @errInvalidNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid amount (0 or more)'**
+  String get errInvalidNumber;
+
+  /// No description provided for @errEndDateBeforeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'End date cannot be before start date'**
+  String get errEndDateBeforeStart;
+
   /// No description provided for @errPasswordShort.
   ///
   /// In en, this message translates to:

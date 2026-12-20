@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_enums.dart';
 import '../../../core/database/database_providers.dart';
+import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/big_button.dart';
 
@@ -134,20 +135,30 @@ class _WorkerFormScreenState extends ConsumerState<WorkerFormScreen> {
           padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextFormField(
                   controller: _nameController,
-                  decoration: InputDecoration(labelText: l10n.workerName),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? l10n.errRequired : null,
+                  decoration: InputDecoration(
+                    labelText: FormValidators.requiredLabel(l10n.workerName),
+                  ),
+                  validator: (v) => FormValidators.requiredText(
+                    v,
+                    errRequired: l10n.errRequired,
+                    minLength: 2,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(labelText: l10n.phoneLabel),
+                  validator: (v) => FormValidators.optionalPhone(
+                    v,
+                    errInvalidPhone: l10n.errInvalidPhone,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -178,15 +189,15 @@ class _WorkerFormScreenState extends ConsumerState<WorkerFormScreen> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
-                    labelText: l10n.customerRate,
+                    labelText: FormValidators.requiredLabel(l10n.customerRate),
                     prefixText: '₹ ',
                   ),
                   onChanged: (_) => setState(() {}),
-                  validator: (v) {
-                    final parsed = MoneyUtils.parseRupeesToPaise(v ?? '');
-                    if (parsed == null || parsed < 0) return l10n.errRequired;
-                    return null;
-                  },
+                  validator: (v) => FormValidators.nonNegativeRupees(
+                    v,
+                    errRequired: l10n.errRequired,
+                    errInvalidNumber: l10n.errInvalidNumber,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
@@ -194,13 +205,18 @@ class _WorkerFormScreenState extends ConsumerState<WorkerFormScreen> {
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
-                    labelText: l10n.workerRate,
+                    labelText: FormValidators.requiredLabel(l10n.workerRate),
                     prefixText: '₹ ',
                   ),
                   onChanged: (_) => setState(() {}),
                   validator: (v) {
-                    final parsed = MoneyUtils.parseRupeesToPaise(v ?? '');
-                    if (parsed == null || parsed < 0) return l10n.errRequired;
+                    final baseErr = FormValidators.nonNegativeRupees(
+                      v,
+                      errRequired: l10n.errRequired,
+                      errInvalidNumber: l10n.errInvalidNumber,
+                    );
+                    if (baseErr != null) return baseErr;
+                    if (_commissionPaise < 0) return l10n.errRateCommission;
                     return null;
                   },
                 ),

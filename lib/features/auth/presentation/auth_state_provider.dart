@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../core/config/env_config.dart';
+import '../../../core/localization/locale_provider.dart';
+import '../data/auth_error_mapper.dart';
 import '../data/supabase_auth_repository.dart';
 import '../domain/auth_contractor.dart';
 import '../domain/auth_repository.dart';
@@ -51,7 +53,8 @@ class AuthStateNotifier extends Notifier<AppAuthStatus> {
       state = AppAuthStatus.authenticated;
       return null;
     } catch (e) {
-      return e.toString();
+      final lang = ref.read(localeProvider).languageCode;
+      return AuthErrorMapper.toFriendlyMessage(e, languageCode: lang);
     }
   }
 
@@ -78,7 +81,7 @@ class AuthStateNotifier extends Notifier<AppAuthStatus> {
       state = AppAuthStatus.authenticated;
       return null;
     } catch (e) {
-      return e.toString();
+      return AuthErrorMapper.toFriendlyMessage(e, languageCode: languageCode);
     }
   }
 
@@ -89,7 +92,8 @@ class AuthStateNotifier extends Notifier<AppAuthStatus> {
       await repo.sendPasswordResetEmail(email);
       return null;
     } catch (e) {
-      return e.toString();
+      final lang = ref.read(localeProvider).languageCode;
+      return AuthErrorMapper.toFriendlyMessage(e, languageCode: lang);
     }
   }
 

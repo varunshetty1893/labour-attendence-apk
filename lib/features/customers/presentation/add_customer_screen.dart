@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 import '../../../core/database/database_providers.dart';
+import '../../../core/utils/form_validators.dart';
 import '../../../core/widgets/big_button.dart';
 
 /// Screen 11 — Add Customer (wired to Drift repository).
@@ -70,20 +71,30 @@ class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
           padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextFormField(
                   controller: _nameController,
-                  decoration: InputDecoration(labelText: l10n.customerName),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? l10n.errRequired : null,
+                  decoration: InputDecoration(
+                    labelText: FormValidators.requiredLabel(l10n.customerName),
+                  ),
+                  validator: (v) => FormValidators.requiredText(
+                    v,
+                    errRequired: l10n.errRequired,
+                    minLength: 2,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(labelText: l10n.phoneLabel),
+                  validator: (v) => FormValidators.optionalPhone(
+                    v,
+                    errInvalidPhone: l10n.errInvalidPhone,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(

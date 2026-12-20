@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/utils/date_utils.dart';
+import '../../../core/utils/form_validators.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/big_button.dart';
 
@@ -62,6 +63,12 @@ class _AddWorkSiteScreenState extends ConsumerState<AddWorkSiteScreen> {
       );
       return;
     }
+    if (_endDate != null && _endDate!.isBefore(_startDate)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.errEndDateBeforeStart)),
+      );
+      return;
+    }
 
     setState(() => _isSaving = true);
     const uuid = Uuid();
@@ -107,6 +114,7 @@ class _AddWorkSiteScreenState extends ConsumerState<AddWorkSiteScreen> {
           padding: const EdgeInsets.all(16),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -114,8 +122,10 @@ class _AddWorkSiteScreenState extends ConsumerState<AddWorkSiteScreen> {
                   children: [
                     Expanded(
                       child: DropdownButtonFormField<String>(
-                        value: _selectedCustomerId,
-                        decoration: InputDecoration(labelText: l10n.customer),
+                        initialValue: _selectedCustomerId,
+                        decoration: InputDecoration(
+                          labelText: FormValidators.requiredLabel(l10n.customer),
+                        ),
                         items: customers
                             .map(
                               (c) => DropdownMenuItem(
@@ -140,9 +150,14 @@ class _AddWorkSiteScreenState extends ConsumerState<AddWorkSiteScreen> {
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _siteNameController,
-                  decoration: InputDecoration(labelText: l10n.siteName),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? l10n.errRequired : null,
+                  decoration: InputDecoration(
+                    labelText: FormValidators.requiredLabel(l10n.siteName),
+                  ),
+                  validator: (v) => FormValidators.requiredText(
+                    v,
+                    errRequired: l10n.errRequired,
+                    minLength: 2,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
@@ -179,6 +194,10 @@ class _AddWorkSiteScreenState extends ConsumerState<AddWorkSiteScreen> {
                   decoration: InputDecoration(
                     labelText: l10n.projectRateOverride,
                     prefixText: '₹ ',
+                  ),
+                  validator: (v) => FormValidators.optionalNonNegativeRupees(
+                    v,
+                    errInvalidNumber: l10n.errInvalidNumber,
                   ),
                 ),
                 const SizedBox(height: 22),

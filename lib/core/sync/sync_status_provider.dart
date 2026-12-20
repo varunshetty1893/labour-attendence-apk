@@ -1,5 +1,9 @@
+import 'dart:async';
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../features/auth/presentation/auth_state_provider.dart';
 import '../constants/app_enums.dart';
+import '../database/database_providers.dart';
 
 /// Immutable snapshot displayed in the honest SyncStatusBanner and Settings screen.
 class SyncStatusInfo {
@@ -54,10 +58,80 @@ class SyncStatusInfo {
   }
 }
 
-/// Phase 4 connects this notifier to SyncEngine + connectivity monitor.
+/// Live connectivity + Drift outbox + Supabase SyncEngine coordinator.
+/// Never deletes local data on logout or offline transitions.
 class SyncStatusNotifier extends Notifier<SyncStatusInfo> {
+  bool _isOnline = false;
+  bool _isSyncing = false;
+  int _pendingCount = 0;
+  int _failedCount = 0;
+  DateTime? _lastSyncedAt;
+  String? _lastError;
+
   @override
-  SyncStatusInfo build() => const SyncStatusInfo(state: SyncState.offline);
+  SyncStatusInfo build() {
+    final repo = ref.watch(paintTrackRepositoryProvider);
+
+    final pendingSub = repo.watchPendingSyncCount().listen((count) {
+      final increased = count > _pendingCount;
+      _pendingCount = count;
+      _emit();
+      if (increased && _isOnline) {
+        unawaited(triggerManualSync());
+      }
+    });
+
+    final failedSub = repo.watchFailedSyncCount().listen((count) {
+      _failedCount = count;
+      _emit();
+    });
+
+    final connSub = Connectivity().onConnectivityChanged.listen((results) {
+      final nowOnline = results.any((r) => r != ConnectivityResult.none);
+      final cameOnline = !_isOnline && nowOnline;
+      _isOnline = nowOnline;
+      _emit();
+      if (cameOnline) {
+        unawaited(triggerManualSync());
+      }
+    });
+
+    ref.onDispose(() {
+      pendingSub.cancel();
+      failedSub.cancel();
+      connSub.cancel();
+    });
+
+    unawaited(_initConnectivityAndSync());
+
+    return const SyncStatusInfo(state: SyncState.offline);
+  }
+
+  Future<void> _initConnectivityAndSync() async {
+    final results = await Connectivity().checkConnectivity();
+    _isOnline = results.any((r) => r != ConnectivityResult.none);
+    _emit();
+    if (_isOnline) {
+      await triggerManualSync();
+    }
+  }
+
+  void _emit() {
+    state = SyncStatusInfo(
+      state: SyncStatusInfo.deriveHonestState(
+        isOnline: _isOnline,
+        isSyncing: _isSyncing,
+        pendingCount: _pendingCount,
+        conflictCount: 0,
+        failedCount: _failedCount,
+      ),
+      pendingCount: _pendingCount,
+      conflictCount: 0,
+      failedCount: _failedCount,
+      lastSyncedAt: _lastSyncedAt,
+      lastError: _lastError,
+    );
+  }
 
   void updateFromMetrics({
     required bool isOnline,
@@ -68,32 +142,50 @@ class SyncStatusNotifier extends Notifier<SyncStatusInfo> {
     DateTime? lastSyncedAt,
     String? lastError,
   }) {
-    state = SyncStatusInfo(
-      state: SyncStatusInfo.deriveHonestState(
-        isOnline: isOnline,
-        isSyncing: isSyncing,
-        pendingCount: pendingCount,
-        conflictCount: conflictCount,
-        failedCount: failedCount,
-      ),
-      pendingCount: pendingCount,
-      conflictCount: conflictCount,
-      failedCount: failedCount,
-      lastSyncedAt: lastSyncedAt ?? state.lastSyncedAt,
-      lastError: lastError,
-    );
+    _isOnline = isOnline;
+    _isSyncing = isSyncing;
+    _pendingCount = pendingCount;
+    _failedCount = failedCount;
+    if (lastSyncedAt != null) _lastSyncedAt = lastSyncedAt;
+    _lastError = lastError;
+    _emit();
   }
 
   Future<void> triggerManualSync() async {
-    state = state.copyWith(
-      state: SyncStatusInfo.deriveHonestState(
-        isOnline: false,
-        isSyncing: false,
-        pendingCount: state.pendingCount,
-        conflictCount: state.conflictCount,
-        failedCount: state.failedCount,
-      ),
-    );
+    if (_isSyncing) return;
+
+    final results = await Connectivity().checkConnectivity();
+    _isOnline = results.any((r) => r != ConnectivityResult.none);
+    if (!_isOnline) {
+      _emit();
+      return;
+    }
+
+    final engine = ref.read(syncEngineProvider);
+    final authUser = ref.read(currentContractorProvider);
+    if (engine == null || authUser == null) {
+      _emit();
+      return;
+    }
+
+    _isSyncing = true;
+    _lastError = null;
+    _emit();
+
+    try {
+      final result = await engine.runOnce(contractorId: authUser.id);
+      _pendingCount = result.remainingPendingCount;
+      _failedCount = result.failedCount;
+      _lastError = result.lastError;
+      if (result.failedCount == 0 && result.lastError == null) {
+        _lastSyncedAt = DateTime.now().toUtc();
+      }
+    } catch (e) {
+      _lastError = e.toString();
+    } finally {
+      _isSyncing = false;
+      _emit();
+    }
   }
 }
 

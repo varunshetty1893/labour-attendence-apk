@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:paint_track/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/utils/form_validators.dart';
 import '../../../core/widgets/big_button.dart';
 import 'auth_state_provider.dart';
 
@@ -48,6 +49,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
           padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -55,14 +57,14 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    labelText: l10n.emailLabel,
+                    labelText: FormValidators.requiredLabel(l10n.emailLabel),
                     prefixIcon: const Icon(Icons.email_outlined),
                   ),
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) return l10n.errRequired;
-                    if (!v.contains('@')) return l10n.errInvalidEmail;
-                    return null;
-                  },
+                  validator: (v) => FormValidators.email(
+                    v,
+                    errRequired: l10n.errRequired,
+                    errInvalidEmail: l10n.errInvalidEmail,
+                  ),
                 ),
                 const SizedBox(height: 20),
                 BigButton(

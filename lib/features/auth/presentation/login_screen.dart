@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/utils/form_validators.dart';
 import '../../../core/widgets/big_button.dart';
 import 'auth_state_provider.dart';
 
@@ -54,21 +55,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
           padding: const EdgeInsets.all(24),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 28),
                 Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: AppColors.primaryLight,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Icon(
-                      Icons.format_paint_rounded,
-                      size: 48,
-                      color: AppColors.primary,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      'assets/images/painttrack_logo.png',
+                      width: 88,
+                      height: 88,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => Container(
+                        padding: const EdgeInsets.all(16),
+                        color: AppColors.primaryLight,
+                        child: const Icon(
+                          Icons.format_paint_rounded,
+                          size: 48,
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -89,21 +97,21 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
-                    labelText: l10n.emailLabel,
+                    labelText: FormValidators.requiredLabel(l10n.emailLabel),
                     prefixIcon: const Icon(Icons.email_outlined),
                   ),
-                  validator: (val) {
-                    if (val == null || val.trim().isEmpty) return l10n.errRequired;
-                    if (!val.contains('@')) return l10n.errInvalidEmail;
-                    return null;
-                  },
+                  validator: (val) => FormValidators.email(
+                    val,
+                    errRequired: l10n.errRequired,
+                    errInvalidEmail: l10n.errInvalidEmail,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: _obscurePassword,
                   decoration: InputDecoration(
-                    labelText: l10n.passwordLabel,
+                    labelText: FormValidators.requiredLabel(l10n.passwordLabel),
                     prefixIcon: const Icon(Icons.lock_outline_rounded),
                     suffixIcon: IconButton(
                       icon: Icon(
@@ -115,12 +123,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           setState(() => _obscurePassword = !_obscurePassword),
                     ),
                   ),
-                  validator: (val) {
-                    if (val == null || val.length < 6) {
-                      return l10n.errPasswordShort;
-                    }
-                    return null;
-                  },
+                  validator: (val) => FormValidators.password(
+                    val,
+                    errRequired: l10n.errRequired,
+                    errShort: l10n.errPasswordShort,
+                  ),
                 ),
                 Align(
                   alignment: Alignment.centerRight,

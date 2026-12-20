@@ -3,6 +3,7 @@ import 'package:paint_track/l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/utils/form_validators.dart';
 import '../../../core/widgets/big_button.dart';
 import 'auth_state_provider.dart';
 
@@ -63,50 +64,75 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           padding: const EdgeInsets.all(20),
           child: Form(
             key: _formKey,
+            autovalidateMode: AutovalidateMode.onUserInteraction,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TextFormField(
                   controller: _ownerController,
-                  decoration: InputDecoration(labelText: l10n.ownerNameLabel),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? l10n.errRequired : null,
+                  decoration: InputDecoration(
+                    labelText: FormValidators.requiredLabel(l10n.ownerNameLabel),
+                  ),
+                  validator: (v) => FormValidators.requiredText(
+                    v,
+                    errRequired: l10n.errRequired,
+                    minLength: 2,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _businessController,
-                  decoration: InputDecoration(labelText: l10n.businessNameLabel),
-                  validator: (v) =>
-                      (v == null || v.trim().isEmpty) ? l10n.errRequired : null,
+                  decoration: InputDecoration(
+                    labelText:
+                        FormValidators.requiredLabel(l10n.businessNameLabel),
+                  ),
+                  validator: (v) => FormValidators.requiredText(
+                    v,
+                    errRequired: l10n.errRequired,
+                    minLength: 2,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(labelText: l10n.emailLabel),
-                  validator: (v) {
-                    if (v == null || v.trim().isEmpty) return l10n.errRequired;
-                    if (!v.contains('@')) return l10n.errInvalidEmail;
-                    return null;
-                  },
+                  decoration: InputDecoration(
+                    labelText: FormValidators.requiredLabel(l10n.emailLabel),
+                  ),
+                  validator: (v) => FormValidators.email(
+                    v,
+                    errRequired: l10n.errRequired,
+                    errInvalidEmail: l10n.errInvalidEmail,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _passwordController,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: l10n.passwordLabel),
-                  validator: (v) =>
-                      (v == null || v.length < 6) ? l10n.errPasswordShort : null,
+                  decoration: InputDecoration(
+                    labelText: FormValidators.requiredLabel(l10n.passwordLabel),
+                  ),
+                  validator: (v) => FormValidators.password(
+                    v,
+                    errRequired: l10n.errRequired,
+                    errShort: l10n.errPasswordShort,
+                  ),
                 ),
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _confirmController,
                   obscureText: true,
-                  decoration:
-                      InputDecoration(labelText: l10n.confirmPasswordLabel),
-                  validator: (v) => v != _passwordController.text
-                      ? l10n.errPasswordMismatch
-                      : null,
+                  decoration: InputDecoration(
+                    labelText:
+                        FormValidators.requiredLabel(l10n.confirmPasswordLabel),
+                  ),
+                  validator: (v) {
+                    if (v == null || v.isEmpty) return l10n.errRequired;
+                    if (v != _passwordController.text) {
+                      return l10n.errPasswordMismatch;
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 22),
                 BigButton(
