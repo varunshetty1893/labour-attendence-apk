@@ -62,6 +62,9 @@ class SettlementCalculator {
           fullDays++;
         case AttendanceStatus.halfDay:
           halfDays++;
+        case AttendanceStatus.oneAndHalfDay:
+          fullDays++;
+          halfDays++;
         case AttendanceStatus.absent:
           absentDays++;
       }

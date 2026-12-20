@@ -1,6 +1,6 @@
 enum WorkerType { painter, helper }
 
-enum AttendanceStatus { present, halfDay, absent }
+enum AttendanceStatus { present, halfDay, oneAndHalfDay, absent }
 
 enum ShiftSlot { fullDay, morning, afternoon }
 

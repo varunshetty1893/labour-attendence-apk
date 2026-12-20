@@ -34,8 +34,9 @@ class HomeScreen extends ConsumerWidget {
         0;
     final todayRecords =
         ref.watch(attendanceForSelectedDateProvider).valueOrNull ?? const [];
-    final presentCount =
-        todayRecords.where((r) => r.dayStatus == 'present').length;
+    final presentCount = todayRecords
+        .where((r) => r.dayStatus == 'present' || r.dayStatus == 'one_and_half')
+        .length;
     final halfDayCount =
         todayRecords.where((r) => r.dayStatus == 'half_day').length;
     final absentCount =

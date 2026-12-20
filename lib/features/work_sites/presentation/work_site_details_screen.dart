@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:paint_track/l10n/app_localizations.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/database/database_providers.dart';
 import '../../../core/widgets/big_button.dart';
@@ -35,8 +36,29 @@ class WorkSiteDetailsScreen extends ConsumerWidget {
     final siteComm =
         allocations.fold<int>(0, (s, a) => s + a.commissionPaise);
 
+    final isActive = site?.status == 'active';
+
     return Scaffold(
-      appBar: AppBar(title: Text(site?.siteName ?? l10n.workSiteDetails)),
+      appBar: AppBar(
+        title: Text(site?.siteName ?? l10n.workSiteDetails),
+        actions: [
+          if (site != null)
+            TextButton(
+              onPressed: () async {
+                const uuid = Uuid();
+                await ref
+                    .read(paintTrackRepositoryProvider)
+                    .updateWorkSiteStatus(
+                      siteId: site.id,
+                      contractorId: ref.read(activeContractorIdProvider),
+                      newStatus: isActive ? 'completed' : 'active',
+                      mutationId: uuid.v4(),
+                    );
+              },
+              child: Text(isActive ? l10n.markCompleted : l10n.markActive),
+            ),
+        ],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

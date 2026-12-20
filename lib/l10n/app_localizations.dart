@@ -497,11 +497,47 @@ abstract class AppLocalizations {
   /// **'HALF DAY'**
   String get statusHalfDay;
 
+  /// No description provided for @statusOneAndHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'1.5 DAY'**
+  String get statusOneAndHalf;
+
   /// No description provided for @statusAbsent.
   ///
   /// In en, this message translates to:
   /// **'ABSENT'**
   String get statusAbsent;
+
+  /// No description provided for @lockedAtSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Already marked at {siteName}'**
+  String lockedAtSite(String siteName);
+
+  /// No description provided for @editWorkSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Work Site'**
+  String get editWorkSite;
+
+  /// No description provided for @markCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Completed'**
+  String get markCompleted;
+
+  /// No description provided for @markActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Active'**
+  String get markActive;
+
+  /// No description provided for @removeAssignment.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAssignment;
 
   /// No description provided for @markAllPresent.
   ///

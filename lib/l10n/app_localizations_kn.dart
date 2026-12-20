@@ -211,7 +211,27 @@ class AppLocalizationsKn extends AppLocalizations {
   String get statusHalfDay => 'ಅರ್ಧ ದಿನ';
 
   @override
+  String get statusOneAndHalf => '1.5 ದಿನ';
+
+  @override
   String get statusAbsent => 'ಗೈರು';
+
+  @override
+  String lockedAtSite(String siteName) {
+    return '$siteName ನಲ್ಲಿ ಈಗಾಗಲೇ ಗುರುತಿಸಲಾಗಿದೆ';
+  }
+
+  @override
+  String get editWorkSite => 'ಸ್ಥಳದ ಮಾಹಿತಿ ತಿದ್ದುಪಡಿ';
+
+  @override
+  String get markCompleted => 'ಪೂರ್ಣಗೊಂಡಿದೆ ಎಂದು ಗುರುತಿಸಿ';
+
+  @override
+  String get markActive => 'ಸಕ್ರಿಯಗೊಳಿಸಿ';
+
+  @override
+  String get removeAssignment => 'ತೆಗೆದುಹಾಕಿ';
 
   @override
   String get markAllPresent => 'ಎಲ್ಲರನ್ನೂ ಹಾಜರು ಮಾಡಿ';

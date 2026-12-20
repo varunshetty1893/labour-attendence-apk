@@ -67,7 +67,20 @@
   "pendingPayments": "Pending Payments",
   "statusPresent": "PRESENT",
   "statusHalfDay": "HALF DAY",
+  "statusOneAndHalf": "1.5 DAY",
   "statusAbsent": "ABSENT",
+  "lockedAtSite": "Already marked at {siteName}",
+  "@lockedAtSite": {
+    "placeholders": {
+      "siteName": {
+        "type": "String"
+      }
+    }
+  },
+  "editWorkSite": "Edit Work Site",
+  "markCompleted": "Mark Completed",
+  "markActive": "Mark Active",
+  "removeAssignment": "Remove",
   "markAllPresent": "MARK ALL PRESENT",
   "saveAttendance": "Save Attendance",
   "attendanceSaved": "Attendance saved successfully",

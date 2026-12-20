@@ -150,6 +150,28 @@ class WageCalculator {
           commissionPaise: customerCharge - workerEarning,
           workFractionBp: 50,
         );
+      case AttendanceStatus.oneAndHalfDay:
+        final halfCustomer = _applyPercent(
+          rate.customerRatePaise,
+          halfDayConfig.percent,
+          halfDayConfig.roundingUnitPaise,
+        );
+        final halfWorker = halfDayConfig.method == HalfDayMethod.fixedAmount &&
+                halfDayConfig.fixedWorkerPaise != null
+            ? halfDayConfig.fixedWorkerPaise!
+            : _applyPercent(
+                rate.workerRatePaise,
+                halfDayConfig.percent,
+                halfDayConfig.roundingUnitPaise,
+              );
+        final totalCustomer = rate.customerRatePaise + halfCustomer;
+        final totalWorker = rate.workerRatePaise + halfWorker;
+        return WageCalculationResult(
+          customerChargePaise: totalCustomer,
+          workerEarningPaise: totalWorker,
+          commissionPaise: totalCustomer - totalWorker,
+          workFractionBp: 150,
+        );
     }
   }
 }

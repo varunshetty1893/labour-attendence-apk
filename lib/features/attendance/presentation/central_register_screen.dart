@@ -132,6 +132,11 @@ class _CentralRegisterScreenState extends ConsumerState<CentralRegisterScreen> {
                             AppColors.presentLight,
                             l10n.statusPresent,
                           ),
+                        'one_and_half' => (
+                            AppColors.primary,
+                            AppColors.primaryLight,
+                            l10n.statusOneAndHalf,
+                          ),
                         'half_day' => (
                             AppColors.halfDay,
                             AppColors.halfDayLight,

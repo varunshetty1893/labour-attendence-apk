@@ -10,7 +10,6 @@ import '../../../core/router/app_routes.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/empty_state.dart';
-import '../../../core/widgets/status_badge.dart';
 
 /// Screen 15 — Assign Workers (supports Full Day and Split Shift Morning / Afternoon).
 class AssignWorkersScreen extends ConsumerStatefulWidget {
@@ -75,6 +74,21 @@ class _AssignWorkersScreenState extends ConsumerState<AssignWorkersScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.toString())),
       );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  Future<void> _removeAssignment(String assignmentId) async {
+    if (_isSaving) return;
+    setState(() => _isSaving = true);
+    const uuid = Uuid();
+    try {
+      await ref.read(paintTrackRepositoryProvider).removeSiteAssignment(
+            assignmentId: assignmentId,
+            contractorId: ref.read(activeContractorIdProvider),
+            mutationId: uuid.v4(),
+          );
     } finally {
       if (mounted) setState(() => _isSaving = false);
     }
@@ -151,9 +165,10 @@ class _AssignWorkersScreenState extends ConsumerState<AssignWorkersScreen> {
                     separatorBuilder: (_, __) => const SizedBox(height: 8),
                     itemBuilder: (ctx, i) {
                       final w = activeWorkers[i];
-                      final assignedHere = allAssignments.any(
-                        (a) => a.workerId == w.id && a.workSiteId == widget.siteId,
-                      );
+                      final assignedHere = allAssignments
+                          .where((a) =>
+                              a.workerId == w.id && a.workSiteId == widget.siteId)
+                          .firstOrNull;
                       final assignedElsewhere = allAssignments.any(
                         (a) => a.workerId == w.id && a.workSiteId != widget.siteId,
                       );
@@ -171,12 +186,18 @@ class _AssignWorkersScreenState extends ConsumerState<AssignWorkersScreen> {
                           subtitle: Text(
                             '${w.workerCode} · ${MoneyUtils.formatPaise(w.workerRatePaise)}',
                           ),
-                          trailing: assignedHere
-                              ? StatusBadge(
-                                  label: l10n.active,
-                                  color: AppColors.present,
-                                  backgroundColor: AppColors.presentLight,
-                                  icon: Icons.check_rounded,
+                          trailing: assignedHere != null
+                              ? OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    minimumSize: const Size(100, 42),
+                                    foregroundColor: AppColors.absent,
+                                    side: const BorderSide(color: AppColors.absent),
+                                  ),
+                                  onPressed: _isSaving
+                                      ? null
+                                      : () => _removeAssignment(assignedHere.id),
+                                  icon: const Icon(Icons.close_rounded, size: 18),
+                                  label: Text(l10n.removeAssignment),
                                 )
                               : ElevatedButton(
                                   style: ElevatedButton.styleFrom(

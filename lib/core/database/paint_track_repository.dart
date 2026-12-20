@@ -581,6 +581,7 @@ class PaintTrackRepository {
     final statusStr = switch (status) {
       AttendanceStatus.present => 'present',
       AttendanceStatus.halfDay => 'half_day',
+      AttendanceStatus.oneAndHalfDay => 'one_and_half',
       AttendanceStatus.absent => 'absent',
     };
 
@@ -687,11 +688,13 @@ class PaintTrackRepository {
       final totalWorker =
           allAllocations.fold<int>(0, (s, a) => s + a.workerEarningPaise);
       final totalComm = totalCust - totalWorker;
-      final headerStatus = totalBp >= 100
-          ? 'present'
-          : totalBp >= 50
-              ? 'half_day'
-              : 'absent';
+      final headerStatus = totalBp >= 150
+          ? 'one_and_half'
+          : totalBp >= 100
+              ? 'present'
+              : totalBp >= 50
+                  ? 'half_day'
+                  : 'absent';
 
       await (db.update(db.attendanceRecords)..where((t) => t.id.equals(headerId)))
           .write(
@@ -816,6 +819,94 @@ class PaintTrackRepository {
           'payment_method': methodStr,
           'note': note?.trim().isEmpty == true ? null : note?.trim(),
           'created_at': nowIso,
+          'updated_at': nowIso,
+        },
+      );
+    });
+  }
+
+  Future<void> removeSiteAssignment({
+    required String assignmentId,
+    required String contractorId,
+    required String mutationId,
+  }) async {
+    final existing = await (db.select(db.siteAssignments)
+          ..where((t) => t.id.equals(assignmentId)))
+        .getSingleOrNull();
+    if (existing == null) return;
+    final nowIso = _nowUtcIso();
+    final newVersion = existing.version + 1;
+
+    await db.transaction(() async {
+      await (db.update(db.siteAssignments)
+            ..where((t) => t.id.equals(assignmentId)))
+          .write(
+        SiteAssignmentsCompanion(
+          isActive: const Value(false),
+          version: Value(newVersion),
+          updatedAt: Value(nowIso),
+          syncStatus: const Value('pending'),
+        ),
+      );
+      await _enqueueMutation(
+        clientMutationId: mutationId,
+        targetTable: 'site_assignments',
+        entityId: assignmentId,
+        operation: 'upsert',
+        payload: {
+          'id': existing.id,
+          'contractor_id': contractorId,
+          'work_site_id': existing.workSiteId,
+          'worker_id': existing.workerId,
+          'assignment_date': existing.assignmentDate,
+          'shift_slot': existing.shiftSlot,
+          'planned_fraction': existing.plannedFractionBp / 100.0,
+          'is_active': false,
+          'version': newVersion,
+          'updated_at': nowIso,
+        },
+      );
+    });
+  }
+
+  Future<void> updateWorkSiteStatus({
+    required String siteId,
+    required String contractorId,
+    required String newStatus,
+    required String mutationId,
+  }) async {
+    final existing = await (db.select(db.workSites)
+          ..where((t) => t.id.equals(siteId)))
+        .getSingleOrNull();
+    if (existing == null) return;
+    final nowIso = _nowUtcIso();
+    final newVersion = existing.version + 1;
+
+    await db.transaction(() async {
+      await (db.update(db.workSites)..where((t) => t.id.equals(siteId))).write(
+        WorkSitesCompanion(
+          status: Value(newStatus),
+          version: Value(newVersion),
+          updatedAt: Value(nowIso),
+          syncStatus: const Value('pending'),
+        ),
+      );
+      await _enqueueMutation(
+        clientMutationId: mutationId,
+        targetTable: 'work_sites',
+        entityId: siteId,
+        operation: 'upsert',
+        payload: {
+          'id': existing.id,
+          'contractor_id': contractorId,
+          'customer_id': existing.customerId,
+          'site_name': existing.siteName,
+          'address': existing.address,
+          'start_date': existing.startDate,
+          'end_date': existing.endDate,
+          'status': newStatus,
+          'override_customer_rate_paise': existing.overrideCustomerRatePaise,
+          'version': newVersion,
           'updated_at': nowIso,
         },
       );
@@ -949,6 +1040,7 @@ class PaintTrackRepository {
         status: switch (r.status) {
           'present' => AttendanceStatus.present,
           'half_day' => AttendanceStatus.halfDay,
+          'one_and_half' => AttendanceStatus.oneAndHalfDay,
           _ => AttendanceStatus.absent,
         },
         customerChargePaise: r.customerChargePaise,
@@ -1006,6 +1098,7 @@ class PaintTrackRepository {
               dayStatus: switch (r.dayStatus) {
                 'present' => AttendanceStatus.present,
                 'half_day' => AttendanceStatus.halfDay,
+                'one_and_half' => AttendanceStatus.oneAndHalfDay,
                 _ => AttendanceStatus.absent,
               },
               workerEarningPaise: r.totalWorkerEarningPaise,

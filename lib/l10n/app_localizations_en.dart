@@ -211,7 +211,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusHalfDay => 'HALF DAY';
 
   @override
+  String get statusOneAndHalf => '1.5 DAY';
+
+  @override
   String get statusAbsent => 'ABSENT';
+
+  @override
+  String lockedAtSite(String siteName) {
+    return 'Already marked at $siteName';
+  }
+
+  @override
+  String get editWorkSite => 'Edit Work Site';
+
+  @override
+  String get markCompleted => 'Mark Completed';
+
+  @override
+  String get markActive => 'Mark Active';
+
+  @override
+  String get removeAssignment => 'Remove';
 
   @override
   String get markAllPresent => 'MARK ALL PRESENT';

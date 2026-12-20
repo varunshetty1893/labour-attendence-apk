@@ -18,8 +18,9 @@ class DailySummaryScreen extends ConsumerWidget {
     final records =
         ref.watch(attendanceForSelectedDateProvider).valueOrNull ?? const [];
 
-    final presentCount =
-        records.where((r) => r.dayStatus == 'present').length;
+    final presentCount = records
+        .where((r) => r.dayStatus == 'present' || r.dayStatus == 'one_and_half')
+        .length;
     final halfCount =
         records.where((r) => r.dayStatus == 'half_day').length;
     final absentCount =
