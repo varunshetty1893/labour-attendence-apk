@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:drift/drift.dart';
 import '../sync/sync_models.dart';
-import 'app_database.dart';
+import '../database/app_database.dart';
 
 /// Concrete Drift implementation of [LocalSyncStore] used by [SyncEngine].
 class DriftLocalSyncStore implements LocalSyncStore {

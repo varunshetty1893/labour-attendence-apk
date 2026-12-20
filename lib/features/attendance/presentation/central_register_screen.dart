@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:paint_track/l10n/app_localizations.dart';
 import '../../../core/widgets/empty_state.dart';
 
 /// Screen 18 — Central Attendance Register (all workers across all sites).
