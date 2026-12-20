@@ -512,6 +512,26 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errEndDateBeforeStart => 'End date cannot be before start date';
 
   @override
+  String get deleteWorker => 'Delete Worker';
+
+  @override
+  String get deleteWorkerConfirm =>
+      'Are you sure you want to remove this worker?';
+
+  @override
+  String get deleteWorkerHasHistory =>
+      'This worker has attendance or payment records, so they will be marked Inactive instead of deleted to keep past accounts accurate.';
+
+  @override
+  String get markInactive => 'Mark Inactive';
+
+  @override
+  String get workerRemoved => 'Worker removed';
+
+  @override
+  String get midWeekRange => 'Custom / Mid-Week';
+
+  @override
   String get errPasswordShort => 'Password must be at least 6 characters';
 
   @override

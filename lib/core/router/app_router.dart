@@ -196,8 +196,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,
         path: AppRoutes.workerPaymentDetails,
-        builder: (_, state) =>
-            WorkerPaymentDetailsScreen(workerId: state.pathParameters['id']!),
+        builder: (_, state) => WorkerPaymentDetailsScreen(
+          workerId: state.pathParameters['id']!,
+          startIso: state.uri.queryParameters['start'],
+          endIso: state.uri.queryParameters['end'],
+        ),
       ),
       GoRoute(
         parentNavigatorKey: _rootNavigatorKey,

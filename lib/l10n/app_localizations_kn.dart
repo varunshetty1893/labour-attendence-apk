@@ -513,6 +513,26 @@ class AppLocalizationsKn extends AppLocalizations {
       'ಅಂತ್ಯ ದಿನಾಂಕವು ಪ್ರಾರಂಭ ದಿನಾಂಕಕ್ಕಿಂತ ಹಿಂದಿರಬಾರದು';
 
   @override
+  String get deleteWorker => 'ಕೆಲಸಗಾರರನ್ನು ತೆಗೆದುಹಾಕಿ';
+
+  @override
+  String get deleteWorkerConfirm =>
+      'ನೀವು ಈ ಕೆಲಸಗಾರರನ್ನು ತೆಗೆದುಹಾಕಲು ಖಚಿತವಾಗಿ ಬಯಸುತ್ತೀರಾ?';
+
+  @override
+  String get deleteWorkerHasHistory =>
+      'ಈ ಕೆಲಸಗಾರರಿಗೆ ಹಾಜರಾತಿ ಅಥವಾ ಪಾವತಿ ದಾಖಲೆಗಳಿವೆ. ಹಳೆಯ ಲೆಕ್ಕಾಚಾರವನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡಲು ಅವರನ್ನು ನಿಷ್ಕ್ರಿಯ (Inactive) ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ.';
+
+  @override
+  String get markInactive => 'ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ';
+
+  @override
+  String get workerRemoved => 'ಕೆಲಸಗಾರರನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ';
+
+  @override
+  String get midWeekRange => 'ಮಧ್ಯ-ವಾರ / ದಿನಾಂಕ ಆಯ್ಕೆ';
+
+  @override
   String get errPasswordShort => 'ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳಿರಬೇಕು';
 
   @override

@@ -78,6 +78,117 @@ class PaintTrackRepository {
         .getSingleOrNull();
   }
 
+  /// Returns true if the worker has any attendance, assignment, advance, or payment history.
+  Future<bool> workerHasHistory(String contractorId, String workerId) async {
+    final att = await (db.select(db.attendanceRecords)
+          ..where((t) =>
+              t.contractorId.equals(contractorId) & t.workerId.equals(workerId))
+          ..limit(1))
+        .get();
+    if (att.isNotEmpty) return true;
+
+    final assign = await (db.select(db.siteAssignments)
+          ..where((t) =>
+              t.contractorId.equals(contractorId) & t.workerId.equals(workerId))
+          ..limit(1))
+        .get();
+    if (assign.isNotEmpty) return true;
+
+    final adv = await (db.select(db.workerAdvances)
+          ..where((t) =>
+              t.contractorId.equals(contractorId) & t.workerId.equals(workerId))
+          ..limit(1))
+        .get();
+    if (adv.isNotEmpty) return true;
+
+    final pay = await (db.select(db.workerPayments)
+          ..where((t) =>
+              t.contractorId.equals(contractorId) & t.workerId.equals(workerId))
+          ..limit(1))
+        .get();
+    return pay.isNotEmpty;
+  }
+
+  /// Safely archives/deactivates a worker without breaking foreign keys or
+  /// historical wage/commission reports, and records an audit log + sync mutation.
+  Future<void> archiveWorkerSafely({
+    required String contractorId,
+    required String workerId,
+    required String mutationId,
+    required String auditId,
+    required String reason,
+  }) async {
+    final existing = await getWorkerById(workerId);
+    if (existing == null) return;
+    final nowIso = _nowUtcIso();
+    final newVersion = existing.version + 1;
+
+    await db.transaction(() async {
+      await (db.update(db.workers)..where((t) => t.id.equals(workerId))).write(
+        WorkersCompanion(
+          isActive: const Value(false),
+          version: Value(newVersion),
+          updatedAt: Value(nowIso),
+          syncStatus: const Value('pending'),
+        ),
+      );
+
+      await _enqueueMutation(
+        clientMutationId: mutationId,
+        targetTable: 'workers',
+        entityId: workerId,
+        operation: 'upsert',
+        payload: {
+          'id': existing.id,
+          'contractor_id': existing.contractorId,
+          'worker_code': existing.workerCode,
+          'full_name': existing.fullName,
+          'phone': existing.phone,
+          'worker_type': existing.workerType,
+          'customer_rate_paise': existing.customerRatePaise,
+          'worker_rate_paise': existing.workerRatePaise,
+          'joined_date': existing.joinedDate,
+          'is_active': false,
+          'version': newVersion,
+          'updated_at': nowIso,
+        },
+      );
+
+      await db.into(db.auditLogs).insert(
+            AuditLogsCompanion.insert(
+              id: auditId,
+              contractorId: contractorId,
+              entityType: 'worker',
+              entityId: workerId,
+              action: 'archive',
+              beforeDataJson: Value(jsonEncode({'is_active': existing.isActive})),
+              afterDataJson: Value(jsonEncode({'is_active': false})),
+              reason: Value(reason),
+              createdAt: nowIso,
+              syncStatus: const Value('pending'),
+            ),
+          );
+
+      await _enqueueMutation(
+        clientMutationId: '${mutationId}_audit',
+        targetTable: 'audit_logs',
+        entityId: auditId,
+        operation: 'insert',
+        payload: {
+          'id': auditId,
+          'contractor_id': contractorId,
+          'entity_type': 'worker',
+          'entity_id': workerId,
+          'action': 'archive',
+          'before_data': {'is_active': existing.isActive},
+          'after_data': {'is_active': false},
+          'reason': reason,
+          'created_at': nowIso,
+        },
+      );
+    });
+  }
+
   Future<String> _nextWorkerCode(String contractorId) async {
     final existing = await (db.select(db.workers)
           ..where((t) => t.contractorId.equals(contractorId)))
@@ -716,6 +827,105 @@ class PaintTrackRepository {
           ..where((t) => t.contractorId.equals(contractorId))
           ..orderBy([(t) => OrderingTerm.desc(t.paymentDate)]))
         .watch();
+  }
+
+  Stream<List<AttendanceAllocation>> watchAllocationsForDate({
+    required String contractorId,
+    required String dateIso,
+  }) {
+    return (db.select(db.attendanceAllocations)
+          ..where((t) =>
+              t.contractorId.equals(contractorId) &
+              t.workDate.equals(dateIso) &
+              t.isActive.equals(true)))
+        .watch();
+  }
+
+  Stream<List<SiteAssignment>> watchAssignmentsForDate({
+    required String contractorId,
+    required String dateIso,
+  }) {
+    return (db.select(db.siteAssignments)
+          ..where((t) =>
+              t.contractorId.equals(contractorId) &
+              t.assignmentDate.equals(dateIso) &
+              t.isActive.equals(true)))
+        .watch();
+  }
+
+  Stream<List<AttendanceRecord>> watchWorkerAttendance(
+    String contractorId,
+    String workerId,
+  ) {
+    return (db.select(db.attendanceRecords)
+          ..where((t) =>
+              t.contractorId.equals(contractorId) &
+              t.workerId.equals(workerId))
+          ..orderBy([(t) => OrderingTerm.desc(t.workDate)]))
+        .watch();
+  }
+
+  Future<void> recordSettlementPayment({
+    required String paymentId,
+    required String clientRequestId,
+    required String contractorId,
+    required String workerId,
+    required int amountPaise,
+    required int netPayablePaise,
+    required String paymentDateIso,
+    required PaymentMethod method,
+    required String receiptNumber,
+    String? note,
+  }) async {
+    SettlementCalculator.validatePaymentAmount(
+      amountPaise: amountPaise,
+      netPayablePaise: netPayablePaise,
+    );
+    final nowIso = _nowUtcIso();
+    final methodStr = switch (method) {
+      PaymentMethod.cash => 'cash',
+      PaymentMethod.upi => 'upi',
+      PaymentMethod.other => 'other',
+    };
+
+    await db.transaction(() async {
+      await db.into(db.workerPayments).insert(
+            WorkerPaymentsCompanion.insert(
+              id: paymentId,
+              contractorId: contractorId,
+              workerId: workerId,
+              clientRequestId: clientRequestId,
+              receiptNumber: receiptNumber,
+              amountPaise: amountPaise,
+              paymentDate: paymentDateIso,
+              paymentMethod: methodStr,
+              note: Value(note?.trim().isEmpty == true ? null : note?.trim()),
+              createdAt: nowIso,
+              updatedAt: nowIso,
+              syncStatus: const Value('pending'),
+            ),
+          );
+
+      await _enqueueMutation(
+        clientMutationId: clientRequestId,
+        targetTable: 'worker_payments',
+        entityId: paymentId,
+        operation: 'insert',
+        payload: {
+          'id': paymentId,
+          'contractor_id': contractorId,
+          'worker_id': workerId,
+          'client_request_id': clientRequestId,
+          'receipt_number': receiptNumber,
+          'amount_paise': amountPaise,
+          'payment_date': paymentDateIso,
+          'payment_method': methodStr,
+          'note': note?.trim().isEmpty == true ? null : note?.trim(),
+          'created_at': nowIso,
+          'updated_at': nowIso,
+        },
+      );
+    });
   }
 
   Future<CommissionSummary> getCommissionSummary({

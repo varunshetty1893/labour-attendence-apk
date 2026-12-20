@@ -32,6 +32,18 @@ class HomeScreen extends ConsumerWidget {
             ?.where((s) => s.status == 'active')
             .length ??
         0;
+    final todayRecords =
+        ref.watch(attendanceForSelectedDateProvider).valueOrNull ?? const [];
+    final presentCount =
+        todayRecords.where((r) => r.dayStatus == 'present').length;
+    final halfDayCount =
+        todayRecords.where((r) => r.dayStatus == 'half_day').length;
+    final absentCount =
+        todayRecords.where((r) => r.dayStatus == 'absent').length;
+    final todaysWages =
+        todayRecords.fold<int>(0, (s, r) => s + r.totalWorkerEarningPaise);
+    final todaysCommission =
+        todayRecords.fold<int>(0, (s, r) => s + r.totalCommissionPaise);
 
     final now = DateTime.now();
     final localeCode = Localizations.localeOf(context).languageCode;
@@ -107,7 +119,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 SummaryCard(
                   label: l10n.presentWorkers,
-                  value: '0',
+                  value: '$presentCount',
                   icon: Icons.check_circle_rounded,
                   accentColor: AppColors.present,
                   backgroundTint: AppColors.presentLight,
@@ -115,7 +127,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 SummaryCard(
                   label: l10n.halfDayWorkers,
-                  value: '0',
+                  value: '$halfDayCount',
                   icon: Icons.timelapse_rounded,
                   accentColor: AppColors.halfDay,
                   backgroundTint: AppColors.halfDayLight,
@@ -123,7 +135,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 SummaryCard(
                   label: l10n.absentWorkers,
-                  value: '0',
+                  value: '$absentCount',
                   icon: Icons.cancel_rounded,
                   accentColor: AppColors.absent,
                   backgroundTint: AppColors.absentLight,
@@ -131,14 +143,14 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 SummaryCard(
                   label: l10n.todaysWages,
-                  value: MoneyUtils.formatPaise(0),
+                  value: MoneyUtils.formatPaise(todaysWages),
                   icon: Icons.account_balance_wallet_rounded,
                   accentColor: AppColors.textPrimary,
                   onTap: () => context.push(AppRoutes.dailySummary),
                 ),
                 SummaryCard(
                   label: l10n.todaysCommission,
-                  value: MoneyUtils.formatPaise(0),
+                  value: MoneyUtils.formatPaise(todaysCommission),
                   icon: Icons.trending_up_rounded,
                   accentColor: AppColors.present,
                   onTap: () => context.push(AppRoutes.commissionReport),

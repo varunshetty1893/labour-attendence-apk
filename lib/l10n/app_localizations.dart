@@ -1085,6 +1085,42 @@ abstract class AppLocalizations {
   /// **'End date cannot be before start date'**
   String get errEndDateBeforeStart;
 
+  /// No description provided for @deleteWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete Worker'**
+  String get deleteWorker;
+
+  /// No description provided for @deleteWorkerConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to remove this worker?'**
+  String get deleteWorkerConfirm;
+
+  /// No description provided for @deleteWorkerHasHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'This worker has attendance or payment records, so they will be marked Inactive instead of deleted to keep past accounts accurate.'**
+  String get deleteWorkerHasHistory;
+
+  /// No description provided for @markInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark Inactive'**
+  String get markInactive;
+
+  /// No description provided for @workerRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Worker removed'**
+  String get workerRemoved;
+
+  /// No description provided for @midWeekRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom / Mid-Week'**
+  String get midWeekRange;
+
   /// No description provided for @errPasswordShort.
   ///
   /// In en, this message translates to:

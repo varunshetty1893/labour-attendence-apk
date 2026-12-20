@@ -5,6 +5,7 @@ import '../config/env_config.dart';
 import '../sync/drift_local_sync_store.dart';
 import '../sync/supabase_sync_client.dart';
 import '../sync/sync_engine.dart';
+import '../utils/date_utils.dart';
 import 'app_database.dart';
 import 'paint_track_repository.dart';
 
@@ -60,4 +61,42 @@ final paymentsStreamProvider = StreamProvider<List<WorkerPayment>>((ref) {
   final repo = ref.watch(paintTrackRepositoryProvider);
   final contractorId = ref.watch(activeContractorIdProvider);
   return repo.watchPayments(contractorId);
+});
+
+final selectedAttendanceDateProvider = StateProvider<DateTime>((ref) {
+  final now = DateTime.now();
+  return DateTime(now.year, now.month, now.day);
+});
+
+final attendanceForSelectedDateProvider =
+    StreamProvider<List<AttendanceRecord>>((ref) {
+  final repo = ref.watch(paintTrackRepositoryProvider);
+  final contractorId = ref.watch(activeContractorIdProvider);
+  final date = ref.watch(selectedAttendanceDateProvider);
+  return repo.watchAttendanceForDate(
+    contractorId: contractorId,
+    dateIso: AppDateUtils.toIsoDate(date),
+  );
+});
+
+final assignmentsForSelectedDateProvider =
+    StreamProvider<List<SiteAssignment>>((ref) {
+  final repo = ref.watch(paintTrackRepositoryProvider);
+  final contractorId = ref.watch(activeContractorIdProvider);
+  final date = ref.watch(selectedAttendanceDateProvider);
+  return repo.watchAssignmentsForDate(
+    contractorId: contractorId,
+    dateIso: AppDateUtils.toIsoDate(date),
+  );
+});
+
+final allocationsForSelectedDateProvider =
+    StreamProvider<List<AttendanceAllocation>>((ref) {
+  final repo = ref.watch(paintTrackRepositoryProvider);
+  final contractorId = ref.watch(activeContractorIdProvider);
+  final date = ref.watch(selectedAttendanceDateProvider);
+  return repo.watchAllocationsForDate(
+    contractorId: contractorId,
+    dateIso: AppDateUtils.toIsoDate(date),
+  );
 });
