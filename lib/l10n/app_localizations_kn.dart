@@ -553,6 +553,21 @@ class AppLocalizationsKn extends AppLocalizations {
   String get midWeekRange => 'ಮಧ್ಯ-ವಾರ / ದಿನಾಂಕ ಆಯ್ಕೆ';
 
   @override
+  String get ownerPaymentsTitle => 'ಮಾಲೀಕರಿಂದ ಪಡೆದ ಪಾವತಿಗಳು';
+
+  @override
+  String get recordOwnerPayment => 'ಮಾಲೀಕರ ಪಾವತಿ ದಾಖಲಿಸಿ';
+
+  @override
+  String get ownerReceivedLabel => 'ಮಾಲೀಕರಿಂದ ಪಡೆದದ್ದು';
+
+  @override
+  String get ownerBalanceLabel => 'ಮಾಲೀಕರಿಂದ ಬಾಕಿ';
+
+  @override
+  String get ownerTotalBilledLabel => 'ಒಟ್ಟು ಸ್ಥಳದ ಬಿಲ್';
+
+  @override
   String get errPasswordShort => 'ಪಾಸ್‌ವರ್ಡ್ ಕನಿಷ್ಠ 6 ಅಕ್ಷರಗಳಿರಬೇಕು';
 
   @override

@@ -552,6 +552,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get midWeekRange => 'Custom / Mid-Week';
 
   @override
+  String get ownerPaymentsTitle => 'Owner Payments Received';
+
+  @override
+  String get recordOwnerPayment => 'Record Owner Payment';
+
+  @override
+  String get ownerReceivedLabel => 'Received from Owner';
+
+  @override
+  String get ownerBalanceLabel => 'Balance from Owner';
+
+  @override
+  String get ownerTotalBilledLabel => 'Total Site Bill';
+
+  @override
   String get errPasswordShort => 'Password must be at least 6 characters';
 
   @override

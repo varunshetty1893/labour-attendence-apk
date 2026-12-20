@@ -1157,6 +1157,36 @@ abstract class AppLocalizations {
   /// **'Custom / Mid-Week'**
   String get midWeekRange;
 
+  /// No description provided for @ownerPaymentsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner Payments Received'**
+  String get ownerPaymentsTitle;
+
+  /// No description provided for @recordOwnerPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Record Owner Payment'**
+  String get recordOwnerPayment;
+
+  /// No description provided for @ownerReceivedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Received from Owner'**
+  String get ownerReceivedLabel;
+
+  /// No description provided for @ownerBalanceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance from Owner'**
+  String get ownerBalanceLabel;
+
+  /// No description provided for @ownerTotalBilledLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Total Site Bill'**
+  String get ownerTotalBilledLabel;
+
   /// No description provided for @errPasswordShort.
   ///
   /// In en, this message translates to:

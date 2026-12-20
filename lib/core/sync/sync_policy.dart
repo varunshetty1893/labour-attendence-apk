@@ -19,6 +19,7 @@ class SyncPolicy {
     'worker_payments',
     'payment_allocations',
     'audit_logs',
+    'site_owner_payments',
   ];
 
   /// Append-only tables never overwrite or produce update conflicts.
@@ -28,6 +29,7 @@ class SyncPolicy {
     'worker_payments',
     'payment_allocations',
     'audit_logs',
+    'site_owner_payments',
   };
 
   /// Small overlap window behind `last_pulled_at` to absorb clock skew safely.

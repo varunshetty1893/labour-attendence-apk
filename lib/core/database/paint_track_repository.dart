@@ -913,6 +913,90 @@ class PaintTrackRepository {
     });
   }
 
+  Stream<List<SiteOwnerPayment>> watchSiteOwnerPayments({
+    required String contractorId,
+    required String workSiteId,
+  }) {
+    return (db.select(db.siteOwnerPayments)
+          ..where((t) =>
+              t.contractorId.equals(contractorId) &
+              t.workSiteId.equals(workSiteId))
+          ..orderBy([(t) => OrderingTerm.desc(t.paymentDate)]))
+        .watch();
+  }
+
+  Stream<int> watchSiteTotalCustomerCharge({
+    required String contractorId,
+    required String workSiteId,
+  }) {
+    final query = db.select(db.attendanceAllocations)
+      ..where((t) =>
+          t.contractorId.equals(contractorId) &
+          t.workSiteId.equals(workSiteId) &
+          t.isActive.equals(true));
+    return query.watch().map(
+          (rows) => rows.fold<int>(0, (s, a) => s + a.customerChargePaise),
+        );
+  }
+
+  Future<void> recordSiteOwnerPayment({
+    required String id,
+    required String clientRequestId,
+    required String contractorId,
+    required String workSiteId,
+    required int amountPaise,
+    required String dateIso,
+    required PaymentMethod method,
+    String? note,
+  }) async {
+    if (amountPaise <= 0) {
+      throw ArgumentError('Payment amount must be greater than 0.');
+    }
+    final nowIso = _nowUtcIso();
+    final methodStr = switch (method) {
+      PaymentMethod.cash => 'cash',
+      PaymentMethod.upi => 'upi',
+      PaymentMethod.other => 'other',
+    };
+
+    await db.transaction(() async {
+      await db.into(db.siteOwnerPayments).insert(
+            SiteOwnerPaymentsCompanion.insert(
+              id: id,
+              contractorId: contractorId,
+              workSiteId: workSiteId,
+              clientRequestId: clientRequestId,
+              amountPaise: amountPaise,
+              paymentDate: dateIso,
+              paymentMethod: methodStr,
+              note: Value(note?.trim().isEmpty == true ? null : note?.trim()),
+              createdAt: nowIso,
+              updatedAt: nowIso,
+              syncStatus: const Value('pending'),
+            ),
+          );
+
+      await _enqueueMutation(
+        clientMutationId: clientRequestId,
+        targetTable: 'site_owner_payments',
+        entityId: id,
+        operation: 'insert',
+        payload: {
+          'id': id,
+          'contractor_id': contractorId,
+          'work_site_id': workSiteId,
+          'client_request_id': clientRequestId,
+          'amount_paise': amountPaise,
+          'payment_date': dateIso,
+          'payment_method': methodStr,
+          'note': note?.trim().isEmpty == true ? null : note?.trim(),
+          'created_at': nowIso,
+          'updated_at': nowIso,
+        },
+      );
+    });
+  }
+
   Stream<List<WorkerPayment>> watchPayments(String contractorId) {
     return (db.select(db.workerPayments)
           ..where((t) => t.contractorId.equals(contractorId))

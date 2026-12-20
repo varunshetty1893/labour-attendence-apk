@@ -25,6 +25,7 @@ part 'app_database.g.dart';
     WorkerPayments,
     PaymentAllocations,
     AuditLogs,
+    SiteOwnerPayments,
     SyncQueueEntries,
     SyncMetadataEntries,
     AppPreferences,
@@ -34,11 +35,16 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(siteOwnerPayments);
+          }
+        },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },

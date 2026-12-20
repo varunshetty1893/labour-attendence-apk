@@ -255,6 +255,23 @@ class AuditLogs extends Table with SyncColumns {
   Set<Column> get primaryKey => {id};
 }
 
+class SiteOwnerPayments extends Table with SyncColumns {
+  TextColumn get id => text()();
+  TextColumn get contractorId => text()();
+  TextColumn get workSiteId => text().references(WorkSites, #id)();
+  TextColumn get clientRequestId => text().unique()();
+  IntColumn get amountPaise => integer()();
+  TextColumn get paymentDate => text()();
+  TextColumn get paymentMethod => text()(); // cash | upi | other
+  TextColumn get note => text().nullable()();
+  IntColumn get version => integer().withDefault(const Constant(1))();
+  TextColumn get createdAt => text()();
+  TextColumn get updatedAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 // ============================================================================
 // 3 Local-Only Tables (NOT pushed to Supabase)
 // ============================================================================

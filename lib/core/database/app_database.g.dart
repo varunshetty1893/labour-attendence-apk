@@ -11008,6 +11008,759 @@ class AuditLogsCompanion extends UpdateCompanion<AuditLog> {
   }
 }
 
+class $SiteOwnerPaymentsTable extends SiteOwnerPayments
+    with TableInfo<$SiteOwnerPaymentsTable, SiteOwnerPayment> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SiteOwnerPaymentsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _syncStatusMeta =
+      const VerificationMeta('syncStatus');
+  @override
+  late final GeneratedColumn<String> syncStatus = GeneratedColumn<String>(
+      'sync_status', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: false,
+      defaultValue: const Constant('pending'));
+  static const VerificationMeta _serverVersionMeta =
+      const VerificationMeta('serverVersion');
+  @override
+  late final GeneratedColumn<int> serverVersion = GeneratedColumn<int>(
+      'server_version', aliasedName, true,
+      type: DriftSqlType.int, requiredDuringInsert: false);
+  static const VerificationMeta _lastSyncedAtMeta =
+      const VerificationMeta('lastSyncedAt');
+  @override
+  late final GeneratedColumn<String> lastSyncedAt = GeneratedColumn<String>(
+      'last_synced_at', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _lastSyncErrorMeta =
+      const VerificationMeta('lastSyncError');
+  @override
+  late final GeneratedColumn<String> lastSyncError = GeneratedColumn<String>(
+      'last_sync_error', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+      'id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _contractorIdMeta =
+      const VerificationMeta('contractorId');
+  @override
+  late final GeneratedColumn<String> contractorId = GeneratedColumn<String>(
+      'contractor_id', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _workSiteIdMeta =
+      const VerificationMeta('workSiteId');
+  @override
+  late final GeneratedColumn<String> workSiteId = GeneratedColumn<String>(
+      'work_site_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints:
+          GeneratedColumn.constraintIsAlways('REFERENCES work_sites (id)'));
+  static const VerificationMeta _clientRequestIdMeta =
+      const VerificationMeta('clientRequestId');
+  @override
+  late final GeneratedColumn<String> clientRequestId = GeneratedColumn<String>(
+      'client_request_id', aliasedName, false,
+      type: DriftSqlType.string,
+      requiredDuringInsert: true,
+      defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'));
+  static const VerificationMeta _amountPaiseMeta =
+      const VerificationMeta('amountPaise');
+  @override
+  late final GeneratedColumn<int> amountPaise = GeneratedColumn<int>(
+      'amount_paise', aliasedName, false,
+      type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _paymentDateMeta =
+      const VerificationMeta('paymentDate');
+  @override
+  late final GeneratedColumn<String> paymentDate = GeneratedColumn<String>(
+      'payment_date', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _paymentMethodMeta =
+      const VerificationMeta('paymentMethod');
+  @override
+  late final GeneratedColumn<String> paymentMethod = GeneratedColumn<String>(
+      'payment_method', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+      'note', aliasedName, true,
+      type: DriftSqlType.string, requiredDuringInsert: false);
+  static const VerificationMeta _versionMeta =
+      const VerificationMeta('version');
+  @override
+  late final GeneratedColumn<int> version = GeneratedColumn<int>(
+      'version', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(1));
+  static const VerificationMeta _createdAtMeta =
+      const VerificationMeta('createdAt');
+  @override
+  late final GeneratedColumn<String> createdAt = GeneratedColumn<String>(
+      'created_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  static const VerificationMeta _updatedAtMeta =
+      const VerificationMeta('updatedAt');
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+      'updated_at', aliasedName, false,
+      type: DriftSqlType.string, requiredDuringInsert: true);
+  @override
+  List<GeneratedColumn> get $columns => [
+        syncStatus,
+        serverVersion,
+        lastSyncedAt,
+        lastSyncError,
+        id,
+        contractorId,
+        workSiteId,
+        clientRequestId,
+        amountPaise,
+        paymentDate,
+        paymentMethod,
+        note,
+        version,
+        createdAt,
+        updatedAt
+      ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'site_owner_payments';
+  @override
+  VerificationContext validateIntegrity(Insertable<SiteOwnerPayment> instance,
+      {bool isInserting = false}) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('sync_status')) {
+      context.handle(
+          _syncStatusMeta,
+          syncStatus.isAcceptableOrUnknown(
+              data['sync_status']!, _syncStatusMeta));
+    }
+    if (data.containsKey('server_version')) {
+      context.handle(
+          _serverVersionMeta,
+          serverVersion.isAcceptableOrUnknown(
+              data['server_version']!, _serverVersionMeta));
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+          _lastSyncedAtMeta,
+          lastSyncedAt.isAcceptableOrUnknown(
+              data['last_synced_at']!, _lastSyncedAtMeta));
+    }
+    if (data.containsKey('last_sync_error')) {
+      context.handle(
+          _lastSyncErrorMeta,
+          lastSyncError.isAcceptableOrUnknown(
+              data['last_sync_error']!, _lastSyncErrorMeta));
+    }
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('contractor_id')) {
+      context.handle(
+          _contractorIdMeta,
+          contractorId.isAcceptableOrUnknown(
+              data['contractor_id']!, _contractorIdMeta));
+    } else if (isInserting) {
+      context.missing(_contractorIdMeta);
+    }
+    if (data.containsKey('work_site_id')) {
+      context.handle(
+          _workSiteIdMeta,
+          workSiteId.isAcceptableOrUnknown(
+              data['work_site_id']!, _workSiteIdMeta));
+    } else if (isInserting) {
+      context.missing(_workSiteIdMeta);
+    }
+    if (data.containsKey('client_request_id')) {
+      context.handle(
+          _clientRequestIdMeta,
+          clientRequestId.isAcceptableOrUnknown(
+              data['client_request_id']!, _clientRequestIdMeta));
+    } else if (isInserting) {
+      context.missing(_clientRequestIdMeta);
+    }
+    if (data.containsKey('amount_paise')) {
+      context.handle(
+          _amountPaiseMeta,
+          amountPaise.isAcceptableOrUnknown(
+              data['amount_paise']!, _amountPaiseMeta));
+    } else if (isInserting) {
+      context.missing(_amountPaiseMeta);
+    }
+    if (data.containsKey('payment_date')) {
+      context.handle(
+          _paymentDateMeta,
+          paymentDate.isAcceptableOrUnknown(
+              data['payment_date']!, _paymentDateMeta));
+    } else if (isInserting) {
+      context.missing(_paymentDateMeta);
+    }
+    if (data.containsKey('payment_method')) {
+      context.handle(
+          _paymentMethodMeta,
+          paymentMethod.isAcceptableOrUnknown(
+              data['payment_method']!, _paymentMethodMeta));
+    } else if (isInserting) {
+      context.missing(_paymentMethodMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+          _noteMeta, note.isAcceptableOrUnknown(data['note']!, _noteMeta));
+    }
+    if (data.containsKey('version')) {
+      context.handle(_versionMeta,
+          version.isAcceptableOrUnknown(data['version']!, _versionMeta));
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(_createdAtMeta,
+          createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta));
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(_updatedAtMeta,
+          updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta));
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SiteOwnerPayment map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SiteOwnerPayment(
+      syncStatus: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}sync_status'])!,
+      serverVersion: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}server_version']),
+      lastSyncedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}last_synced_at']),
+      lastSyncError: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}last_sync_error']),
+      id: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}id'])!,
+      contractorId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}contractor_id'])!,
+      workSiteId: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}work_site_id'])!,
+      clientRequestId: attachedDatabase.typeMapping.read(
+          DriftSqlType.string, data['${effectivePrefix}client_request_id'])!,
+      amountPaise: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}amount_paise'])!,
+      paymentDate: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payment_date'])!,
+      paymentMethod: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}payment_method'])!,
+      note: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}note']),
+      version: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}version'])!,
+      createdAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}created_at'])!,
+      updatedAt: attachedDatabase.typeMapping
+          .read(DriftSqlType.string, data['${effectivePrefix}updated_at'])!,
+    );
+  }
+
+  @override
+  $SiteOwnerPaymentsTable createAlias(String alias) {
+    return $SiteOwnerPaymentsTable(attachedDatabase, alias);
+  }
+}
+
+class SiteOwnerPayment extends DataClass
+    implements Insertable<SiteOwnerPayment> {
+  final String syncStatus;
+  final int? serverVersion;
+  final String? lastSyncedAt;
+  final String? lastSyncError;
+  final String id;
+  final String contractorId;
+  final String workSiteId;
+  final String clientRequestId;
+  final int amountPaise;
+  final String paymentDate;
+  final String paymentMethod;
+  final String? note;
+  final int version;
+  final String createdAt;
+  final String updatedAt;
+  const SiteOwnerPayment(
+      {required this.syncStatus,
+      this.serverVersion,
+      this.lastSyncedAt,
+      this.lastSyncError,
+      required this.id,
+      required this.contractorId,
+      required this.workSiteId,
+      required this.clientRequestId,
+      required this.amountPaise,
+      required this.paymentDate,
+      required this.paymentMethod,
+      this.note,
+      required this.version,
+      required this.createdAt,
+      required this.updatedAt});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['sync_status'] = Variable<String>(syncStatus);
+    if (!nullToAbsent || serverVersion != null) {
+      map['server_version'] = Variable<int>(serverVersion);
+    }
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<String>(lastSyncedAt);
+    }
+    if (!nullToAbsent || lastSyncError != null) {
+      map['last_sync_error'] = Variable<String>(lastSyncError);
+    }
+    map['id'] = Variable<String>(id);
+    map['contractor_id'] = Variable<String>(contractorId);
+    map['work_site_id'] = Variable<String>(workSiteId);
+    map['client_request_id'] = Variable<String>(clientRequestId);
+    map['amount_paise'] = Variable<int>(amountPaise);
+    map['payment_date'] = Variable<String>(paymentDate);
+    map['payment_method'] = Variable<String>(paymentMethod);
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['version'] = Variable<int>(version);
+    map['created_at'] = Variable<String>(createdAt);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  SiteOwnerPaymentsCompanion toCompanion(bool nullToAbsent) {
+    return SiteOwnerPaymentsCompanion(
+      syncStatus: Value(syncStatus),
+      serverVersion: serverVersion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(serverVersion),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      lastSyncError: lastSyncError == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncError),
+      id: Value(id),
+      contractorId: Value(contractorId),
+      workSiteId: Value(workSiteId),
+      clientRequestId: Value(clientRequestId),
+      amountPaise: Value(amountPaise),
+      paymentDate: Value(paymentDate),
+      paymentMethod: Value(paymentMethod),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      version: Value(version),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory SiteOwnerPayment.fromJson(Map<String, dynamic> json,
+      {ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SiteOwnerPayment(
+      syncStatus: serializer.fromJson<String>(json['syncStatus']),
+      serverVersion: serializer.fromJson<int?>(json['serverVersion']),
+      lastSyncedAt: serializer.fromJson<String?>(json['lastSyncedAt']),
+      lastSyncError: serializer.fromJson<String?>(json['lastSyncError']),
+      id: serializer.fromJson<String>(json['id']),
+      contractorId: serializer.fromJson<String>(json['contractorId']),
+      workSiteId: serializer.fromJson<String>(json['workSiteId']),
+      clientRequestId: serializer.fromJson<String>(json['clientRequestId']),
+      amountPaise: serializer.fromJson<int>(json['amountPaise']),
+      paymentDate: serializer.fromJson<String>(json['paymentDate']),
+      paymentMethod: serializer.fromJson<String>(json['paymentMethod']),
+      note: serializer.fromJson<String?>(json['note']),
+      version: serializer.fromJson<int>(json['version']),
+      createdAt: serializer.fromJson<String>(json['createdAt']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'syncStatus': serializer.toJson<String>(syncStatus),
+      'serverVersion': serializer.toJson<int?>(serverVersion),
+      'lastSyncedAt': serializer.toJson<String?>(lastSyncedAt),
+      'lastSyncError': serializer.toJson<String?>(lastSyncError),
+      'id': serializer.toJson<String>(id),
+      'contractorId': serializer.toJson<String>(contractorId),
+      'workSiteId': serializer.toJson<String>(workSiteId),
+      'clientRequestId': serializer.toJson<String>(clientRequestId),
+      'amountPaise': serializer.toJson<int>(amountPaise),
+      'paymentDate': serializer.toJson<String>(paymentDate),
+      'paymentMethod': serializer.toJson<String>(paymentMethod),
+      'note': serializer.toJson<String?>(note),
+      'version': serializer.toJson<int>(version),
+      'createdAt': serializer.toJson<String>(createdAt),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  SiteOwnerPayment copyWith(
+          {String? syncStatus,
+          Value<int?> serverVersion = const Value.absent(),
+          Value<String?> lastSyncedAt = const Value.absent(),
+          Value<String?> lastSyncError = const Value.absent(),
+          String? id,
+          String? contractorId,
+          String? workSiteId,
+          String? clientRequestId,
+          int? amountPaise,
+          String? paymentDate,
+          String? paymentMethod,
+          Value<String?> note = const Value.absent(),
+          int? version,
+          String? createdAt,
+          String? updatedAt}) =>
+      SiteOwnerPayment(
+        syncStatus: syncStatus ?? this.syncStatus,
+        serverVersion:
+            serverVersion.present ? serverVersion.value : this.serverVersion,
+        lastSyncedAt:
+            lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+        lastSyncError:
+            lastSyncError.present ? lastSyncError.value : this.lastSyncError,
+        id: id ?? this.id,
+        contractorId: contractorId ?? this.contractorId,
+        workSiteId: workSiteId ?? this.workSiteId,
+        clientRequestId: clientRequestId ?? this.clientRequestId,
+        amountPaise: amountPaise ?? this.amountPaise,
+        paymentDate: paymentDate ?? this.paymentDate,
+        paymentMethod: paymentMethod ?? this.paymentMethod,
+        note: note.present ? note.value : this.note,
+        version: version ?? this.version,
+        createdAt: createdAt ?? this.createdAt,
+        updatedAt: updatedAt ?? this.updatedAt,
+      );
+  SiteOwnerPayment copyWithCompanion(SiteOwnerPaymentsCompanion data) {
+    return SiteOwnerPayment(
+      syncStatus:
+          data.syncStatus.present ? data.syncStatus.value : this.syncStatus,
+      serverVersion: data.serverVersion.present
+          ? data.serverVersion.value
+          : this.serverVersion,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      lastSyncError: data.lastSyncError.present
+          ? data.lastSyncError.value
+          : this.lastSyncError,
+      id: data.id.present ? data.id.value : this.id,
+      contractorId: data.contractorId.present
+          ? data.contractorId.value
+          : this.contractorId,
+      workSiteId:
+          data.workSiteId.present ? data.workSiteId.value : this.workSiteId,
+      clientRequestId: data.clientRequestId.present
+          ? data.clientRequestId.value
+          : this.clientRequestId,
+      amountPaise:
+          data.amountPaise.present ? data.amountPaise.value : this.amountPaise,
+      paymentDate:
+          data.paymentDate.present ? data.paymentDate.value : this.paymentDate,
+      paymentMethod: data.paymentMethod.present
+          ? data.paymentMethod.value
+          : this.paymentMethod,
+      note: data.note.present ? data.note.value : this.note,
+      version: data.version.present ? data.version.value : this.version,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SiteOwnerPayment(')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('lastSyncError: $lastSyncError, ')
+          ..write('id: $id, ')
+          ..write('contractorId: $contractorId, ')
+          ..write('workSiteId: $workSiteId, ')
+          ..write('clientRequestId: $clientRequestId, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('paymentDate: $paymentDate, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('note: $note, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+      syncStatus,
+      serverVersion,
+      lastSyncedAt,
+      lastSyncError,
+      id,
+      contractorId,
+      workSiteId,
+      clientRequestId,
+      amountPaise,
+      paymentDate,
+      paymentMethod,
+      note,
+      version,
+      createdAt,
+      updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SiteOwnerPayment &&
+          other.syncStatus == this.syncStatus &&
+          other.serverVersion == this.serverVersion &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.lastSyncError == this.lastSyncError &&
+          other.id == this.id &&
+          other.contractorId == this.contractorId &&
+          other.workSiteId == this.workSiteId &&
+          other.clientRequestId == this.clientRequestId &&
+          other.amountPaise == this.amountPaise &&
+          other.paymentDate == this.paymentDate &&
+          other.paymentMethod == this.paymentMethod &&
+          other.note == this.note &&
+          other.version == this.version &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class SiteOwnerPaymentsCompanion extends UpdateCompanion<SiteOwnerPayment> {
+  final Value<String> syncStatus;
+  final Value<int?> serverVersion;
+  final Value<String?> lastSyncedAt;
+  final Value<String?> lastSyncError;
+  final Value<String> id;
+  final Value<String> contractorId;
+  final Value<String> workSiteId;
+  final Value<String> clientRequestId;
+  final Value<int> amountPaise;
+  final Value<String> paymentDate;
+  final Value<String> paymentMethod;
+  final Value<String?> note;
+  final Value<int> version;
+  final Value<String> createdAt;
+  final Value<String> updatedAt;
+  final Value<int> rowid;
+  const SiteOwnerPaymentsCompanion({
+    this.syncStatus = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.lastSyncError = const Value.absent(),
+    this.id = const Value.absent(),
+    this.contractorId = const Value.absent(),
+    this.workSiteId = const Value.absent(),
+    this.clientRequestId = const Value.absent(),
+    this.amountPaise = const Value.absent(),
+    this.paymentDate = const Value.absent(),
+    this.paymentMethod = const Value.absent(),
+    this.note = const Value.absent(),
+    this.version = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SiteOwnerPaymentsCompanion.insert({
+    this.syncStatus = const Value.absent(),
+    this.serverVersion = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.lastSyncError = const Value.absent(),
+    required String id,
+    required String contractorId,
+    required String workSiteId,
+    required String clientRequestId,
+    required int amountPaise,
+    required String paymentDate,
+    required String paymentMethod,
+    this.note = const Value.absent(),
+    this.version = const Value.absent(),
+    required String createdAt,
+    required String updatedAt,
+    this.rowid = const Value.absent(),
+  })  : id = Value(id),
+        contractorId = Value(contractorId),
+        workSiteId = Value(workSiteId),
+        clientRequestId = Value(clientRequestId),
+        amountPaise = Value(amountPaise),
+        paymentDate = Value(paymentDate),
+        paymentMethod = Value(paymentMethod),
+        createdAt = Value(createdAt),
+        updatedAt = Value(updatedAt);
+  static Insertable<SiteOwnerPayment> custom({
+    Expression<String>? syncStatus,
+    Expression<int>? serverVersion,
+    Expression<String>? lastSyncedAt,
+    Expression<String>? lastSyncError,
+    Expression<String>? id,
+    Expression<String>? contractorId,
+    Expression<String>? workSiteId,
+    Expression<String>? clientRequestId,
+    Expression<int>? amountPaise,
+    Expression<String>? paymentDate,
+    Expression<String>? paymentMethod,
+    Expression<String>? note,
+    Expression<int>? version,
+    Expression<String>? createdAt,
+    Expression<String>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (syncStatus != null) 'sync_status': syncStatus,
+      if (serverVersion != null) 'server_version': serverVersion,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (lastSyncError != null) 'last_sync_error': lastSyncError,
+      if (id != null) 'id': id,
+      if (contractorId != null) 'contractor_id': contractorId,
+      if (workSiteId != null) 'work_site_id': workSiteId,
+      if (clientRequestId != null) 'client_request_id': clientRequestId,
+      if (amountPaise != null) 'amount_paise': amountPaise,
+      if (paymentDate != null) 'payment_date': paymentDate,
+      if (paymentMethod != null) 'payment_method': paymentMethod,
+      if (note != null) 'note': note,
+      if (version != null) 'version': version,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SiteOwnerPaymentsCompanion copyWith(
+      {Value<String>? syncStatus,
+      Value<int?>? serverVersion,
+      Value<String?>? lastSyncedAt,
+      Value<String?>? lastSyncError,
+      Value<String>? id,
+      Value<String>? contractorId,
+      Value<String>? workSiteId,
+      Value<String>? clientRequestId,
+      Value<int>? amountPaise,
+      Value<String>? paymentDate,
+      Value<String>? paymentMethod,
+      Value<String?>? note,
+      Value<int>? version,
+      Value<String>? createdAt,
+      Value<String>? updatedAt,
+      Value<int>? rowid}) {
+    return SiteOwnerPaymentsCompanion(
+      syncStatus: syncStatus ?? this.syncStatus,
+      serverVersion: serverVersion ?? this.serverVersion,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      lastSyncError: lastSyncError ?? this.lastSyncError,
+      id: id ?? this.id,
+      contractorId: contractorId ?? this.contractorId,
+      workSiteId: workSiteId ?? this.workSiteId,
+      clientRequestId: clientRequestId ?? this.clientRequestId,
+      amountPaise: amountPaise ?? this.amountPaise,
+      paymentDate: paymentDate ?? this.paymentDate,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
+      note: note ?? this.note,
+      version: version ?? this.version,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (syncStatus.present) {
+      map['sync_status'] = Variable<String>(syncStatus.value);
+    }
+    if (serverVersion.present) {
+      map['server_version'] = Variable<int>(serverVersion.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<String>(lastSyncedAt.value);
+    }
+    if (lastSyncError.present) {
+      map['last_sync_error'] = Variable<String>(lastSyncError.value);
+    }
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (contractorId.present) {
+      map['contractor_id'] = Variable<String>(contractorId.value);
+    }
+    if (workSiteId.present) {
+      map['work_site_id'] = Variable<String>(workSiteId.value);
+    }
+    if (clientRequestId.present) {
+      map['client_request_id'] = Variable<String>(clientRequestId.value);
+    }
+    if (amountPaise.present) {
+      map['amount_paise'] = Variable<int>(amountPaise.value);
+    }
+    if (paymentDate.present) {
+      map['payment_date'] = Variable<String>(paymentDate.value);
+    }
+    if (paymentMethod.present) {
+      map['payment_method'] = Variable<String>(paymentMethod.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (version.present) {
+      map['version'] = Variable<int>(version.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<String>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SiteOwnerPaymentsCompanion(')
+          ..write('syncStatus: $syncStatus, ')
+          ..write('serverVersion: $serverVersion, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('lastSyncError: $lastSyncError, ')
+          ..write('id: $id, ')
+          ..write('contractorId: $contractorId, ')
+          ..write('workSiteId: $workSiteId, ')
+          ..write('clientRequestId: $clientRequestId, ')
+          ..write('amountPaise: $amountPaise, ')
+          ..write('paymentDate: $paymentDate, ')
+          ..write('paymentMethod: $paymentMethod, ')
+          ..write('note: $note, ')
+          ..write('version: $version, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $SyncQueueEntriesTable extends SyncQueueEntries
     with TableInfo<$SyncQueueEntriesTable, SyncQueueEntry> {
   @override
@@ -12040,6 +12793,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $PaymentAllocationsTable paymentAllocations =
       $PaymentAllocationsTable(this);
   late final $AuditLogsTable auditLogs = $AuditLogsTable(this);
+  late final $SiteOwnerPaymentsTable siteOwnerPayments =
+      $SiteOwnerPaymentsTable(this);
   late final $SyncQueueEntriesTable syncQueueEntries =
       $SyncQueueEntriesTable(this);
   late final $SyncMetadataEntriesTable syncMetadataEntries =
@@ -12063,6 +12818,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         workerPayments,
         paymentAllocations,
         auditLogs,
+        siteOwnerPayments,
         syncQueueEntries,
         syncMetadataEntries,
         appPreferences
@@ -14282,6 +15038,22 @@ final class $$WorkSitesTableReferences
     return ProcessedTableManager(
         manager.$state.copyWith(prefetchedData: cache));
   }
+
+  static MultiTypedResultKey<$SiteOwnerPaymentsTable, List<SiteOwnerPayment>>
+      _siteOwnerPaymentsRefsTable(_$AppDatabase db) =>
+          MultiTypedResultKey.fromTable(db.siteOwnerPayments,
+              aliasName: 'work_sites__id__site_owner_payments__work_site_id');
+
+  $$SiteOwnerPaymentsTableProcessedTableManager get siteOwnerPaymentsRefs {
+    final manager = $$SiteOwnerPaymentsTableTableManager(
+            $_db, $_db.siteOwnerPayments)
+        .filter((f) => f.workSiteId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache =
+        $_typedResult.readTableOrNull(_siteOwnerPaymentsRefsTable($_db));
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: cache));
+  }
 }
 
 class $$WorkSitesTableFilterComposer
@@ -14400,6 +15172,27 @@ class $$WorkSitesTableFilterComposer
                   $removeJoinBuilderFromRootComposer:
                       $removeJoinBuilderFromRootComposer,
                 ));
+    return f(composer);
+  }
+
+  Expression<bool> siteOwnerPaymentsRefs(
+      Expression<bool> Function($$SiteOwnerPaymentsTableFilterComposer f) f) {
+    final $$SiteOwnerPaymentsTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.id,
+        referencedTable: $db.siteOwnerPayments,
+        getReferencedColumn: (t) => t.workSiteId,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$SiteOwnerPaymentsTableFilterComposer(
+              $db: $db,
+              $table: $db.siteOwnerPayments,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
     return f(composer);
   }
 }
@@ -14601,6 +15394,28 @@ class $$WorkSitesTableAnnotationComposer
                 ));
     return f(composer);
   }
+
+  Expression<T> siteOwnerPaymentsRefs<T extends Object>(
+      Expression<T> Function($$SiteOwnerPaymentsTableAnnotationComposer a) f) {
+    final $$SiteOwnerPaymentsTableAnnotationComposer composer =
+        $composerBuilder(
+            composer: this,
+            getCurrentColumn: (t) => t.id,
+            referencedTable: $db.siteOwnerPayments,
+            getReferencedColumn: (t) => t.workSiteId,
+            builder: (joinBuilder,
+                    {$addJoinBuilderToRootComposer,
+                    $removeJoinBuilderFromRootComposer}) =>
+                $$SiteOwnerPaymentsTableAnnotationComposer(
+                  $db: $db,
+                  $table: $db.siteOwnerPayments,
+                  $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                  joinBuilder: joinBuilder,
+                  $removeJoinBuilderFromRootComposer:
+                      $removeJoinBuilderFromRootComposer,
+                ));
+    return f(composer);
+  }
 }
 
 class $$WorkSitesTableTableManager extends RootTableManager<
@@ -14617,7 +15432,8 @@ class $$WorkSitesTableTableManager extends RootTableManager<
     PrefetchHooks Function(
         {bool customerId,
         bool siteAssignmentsRefs,
-        bool attendanceAllocationsRefs})> {
+        bool attendanceAllocationsRefs,
+        bool siteOwnerPaymentsRefs})> {
   $$WorkSitesTableTableManager(_$AppDatabase db, $WorkSitesTable table)
       : super(TableManagerState(
           db: db,
@@ -14713,12 +15529,14 @@ class $$WorkSitesTableTableManager extends RootTableManager<
           prefetchHooksCallback: (
               {customerId = false,
               siteAssignmentsRefs = false,
-              attendanceAllocationsRefs = false}) {
+              attendanceAllocationsRefs = false,
+              siteOwnerPaymentsRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [
                 if (siteAssignmentsRefs) db.siteAssignments,
-                if (attendanceAllocationsRefs) db.attendanceAllocations
+                if (attendanceAllocationsRefs) db.attendanceAllocations,
+                if (siteOwnerPaymentsRefs) db.siteOwnerPayments
               ],
               addJoins: <
                   T extends TableManagerState<
@@ -14777,6 +15595,21 @@ class $$WorkSitesTableTableManager extends RootTableManager<
                                 .attendanceAllocationsRefs,
                         currentColumn: 'id',
                         referencedColumn: 'work_site_id',
+                        typedResults: items),
+                  if (siteOwnerPaymentsRefs)
+                    await $_getPrefetchedDataByColumns<
+                            WorkSite,
+                            $WorkSitesTable,
+                            SiteOwnerPayment,
+                            $SiteOwnerPaymentsTable>(
+                        currentTable: table,
+                        referencedTable: $$WorkSitesTableReferences
+                            ._siteOwnerPaymentsRefsTable(db),
+                        managerFromTypedResult: (p0) =>
+                            $$WorkSitesTableReferences(db, table, p0)
+                                .siteOwnerPaymentsRefs,
+                        currentColumn: 'id',
+                        referencedColumn: 'work_site_id',
                         typedResults: items)
                 ];
               },
@@ -14799,7 +15632,8 @@ typedef $$WorkSitesTableProcessedTableManager = ProcessedTableManager<
     PrefetchHooks Function(
         {bool customerId,
         bool siteAssignmentsRefs,
-        bool attendanceAllocationsRefs})>;
+        bool attendanceAllocationsRefs,
+        bool siteOwnerPaymentsRefs})>;
 typedef $$SiteAssignmentsTableCreateCompanionBuilder = SiteAssignmentsCompanion
     Function({
   Value<String> syncStatus,
@@ -19593,6 +20427,442 @@ typedef $$AuditLogsTableProcessedTableManager = ProcessedTableManager<
     (AuditLog, BaseReferences<_$AppDatabase, $AuditLogsTable, AuditLog>),
     AuditLog,
     PrefetchHooks Function()>;
+typedef $$SiteOwnerPaymentsTableCreateCompanionBuilder
+    = SiteOwnerPaymentsCompanion Function({
+  Value<String> syncStatus,
+  Value<int?> serverVersion,
+  Value<String?> lastSyncedAt,
+  Value<String?> lastSyncError,
+  required String id,
+  required String contractorId,
+  required String workSiteId,
+  required String clientRequestId,
+  required int amountPaise,
+  required String paymentDate,
+  required String paymentMethod,
+  Value<String?> note,
+  Value<int> version,
+  required String createdAt,
+  required String updatedAt,
+  Value<int> rowid,
+});
+typedef $$SiteOwnerPaymentsTableUpdateCompanionBuilder
+    = SiteOwnerPaymentsCompanion Function({
+  Value<String> syncStatus,
+  Value<int?> serverVersion,
+  Value<String?> lastSyncedAt,
+  Value<String?> lastSyncError,
+  Value<String> id,
+  Value<String> contractorId,
+  Value<String> workSiteId,
+  Value<String> clientRequestId,
+  Value<int> amountPaise,
+  Value<String> paymentDate,
+  Value<String> paymentMethod,
+  Value<String?> note,
+  Value<int> version,
+  Value<String> createdAt,
+  Value<String> updatedAt,
+  Value<int> rowid,
+});
+
+final class $$SiteOwnerPaymentsTableReferences extends BaseReferences<
+    _$AppDatabase, $SiteOwnerPaymentsTable, SiteOwnerPayment> {
+  $$SiteOwnerPaymentsTableReferences(
+      super.$_db, super.$_table, super.$_typedResult);
+
+  static $WorkSitesTable _workSiteIdTable(_$AppDatabase db) => db.workSites
+      .createAlias('site_owner_payments__work_site_id__work_sites__id');
+
+  $$WorkSitesTableProcessedTableManager get workSiteId {
+    final $_column = $_itemColumn<String>('work_site_id')!;
+
+    final manager = $$WorkSitesTableTableManager($_db, $_db.workSites)
+        .filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_workSiteIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+        manager.$state.copyWith(prefetchedData: [item]));
+  }
+}
+
+class $$SiteOwnerPaymentsTableFilterComposer
+    extends Composer<_$AppDatabase, $SiteOwnerPaymentsTable> {
+  $$SiteOwnerPaymentsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastSyncedAt => $composableBuilder(
+      column: $table.lastSyncedAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get lastSyncError => $composableBuilder(
+      column: $table.lastSyncError, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get contractorId => $composableBuilder(
+      column: $table.contractorId, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get clientRequestId => $composableBuilder(
+      column: $table.clientRequestId,
+      builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get amountPaise => $composableBuilder(
+      column: $table.amountPaise, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get paymentDate => $composableBuilder(
+      column: $table.paymentDate, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get paymentMethod => $composableBuilder(
+      column: $table.paymentMethod, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnFilters(column));
+
+  $$WorkSitesTableFilterComposer get workSiteId {
+    final $$WorkSitesTableFilterComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.workSiteId,
+        referencedTable: $db.workSites,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$WorkSitesTableFilterComposer(
+              $db: $db,
+              $table: $db.workSites,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$SiteOwnerPaymentsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SiteOwnerPaymentsTable> {
+  $$SiteOwnerPaymentsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastSyncedAt => $composableBuilder(
+      column: $table.lastSyncedAt,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get lastSyncError => $composableBuilder(
+      column: $table.lastSyncError,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get id => $composableBuilder(
+      column: $table.id, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get contractorId => $composableBuilder(
+      column: $table.contractorId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get clientRequestId => $composableBuilder(
+      column: $table.clientRequestId,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get amountPaise => $composableBuilder(
+      column: $table.amountPaise, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get paymentDate => $composableBuilder(
+      column: $table.paymentDate, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get paymentMethod => $composableBuilder(
+      column: $table.paymentMethod,
+      builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get note => $composableBuilder(
+      column: $table.note, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<int> get version => $composableBuilder(
+      column: $table.version, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get createdAt => $composableBuilder(
+      column: $table.createdAt, builder: (column) => ColumnOrderings(column));
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+      column: $table.updatedAt, builder: (column) => ColumnOrderings(column));
+
+  $$WorkSitesTableOrderingComposer get workSiteId {
+    final $$WorkSitesTableOrderingComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.workSiteId,
+        referencedTable: $db.workSites,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$WorkSitesTableOrderingComposer(
+              $db: $db,
+              $table: $db.workSites,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$SiteOwnerPaymentsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SiteOwnerPaymentsTable> {
+  $$SiteOwnerPaymentsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get syncStatus => $composableBuilder(
+      column: $table.syncStatus, builder: (column) => column);
+
+  GeneratedColumn<int> get serverVersion => $composableBuilder(
+      column: $table.serverVersion, builder: (column) => column);
+
+  GeneratedColumn<String> get lastSyncedAt => $composableBuilder(
+      column: $table.lastSyncedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get lastSyncError => $composableBuilder(
+      column: $table.lastSyncError, builder: (column) => column);
+
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get contractorId => $composableBuilder(
+      column: $table.contractorId, builder: (column) => column);
+
+  GeneratedColumn<String> get clientRequestId => $composableBuilder(
+      column: $table.clientRequestId, builder: (column) => column);
+
+  GeneratedColumn<int> get amountPaise => $composableBuilder(
+      column: $table.amountPaise, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentDate => $composableBuilder(
+      column: $table.paymentDate, builder: (column) => column);
+
+  GeneratedColumn<String> get paymentMethod => $composableBuilder(
+      column: $table.paymentMethod, builder: (column) => column);
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<int> get version =>
+      $composableBuilder(column: $table.version, builder: (column) => column);
+
+  GeneratedColumn<String> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  $$WorkSitesTableAnnotationComposer get workSiteId {
+    final $$WorkSitesTableAnnotationComposer composer = $composerBuilder(
+        composer: this,
+        getCurrentColumn: (t) => t.workSiteId,
+        referencedTable: $db.workSites,
+        getReferencedColumn: (t) => t.id,
+        builder: (joinBuilder,
+                {$addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer}) =>
+            $$WorkSitesTableAnnotationComposer(
+              $db: $db,
+              $table: $db.workSites,
+              $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+              joinBuilder: joinBuilder,
+              $removeJoinBuilderFromRootComposer:
+                  $removeJoinBuilderFromRootComposer,
+            ));
+    return composer;
+  }
+}
+
+class $$SiteOwnerPaymentsTableTableManager extends RootTableManager<
+    _$AppDatabase,
+    $SiteOwnerPaymentsTable,
+    SiteOwnerPayment,
+    $$SiteOwnerPaymentsTableFilterComposer,
+    $$SiteOwnerPaymentsTableOrderingComposer,
+    $$SiteOwnerPaymentsTableAnnotationComposer,
+    $$SiteOwnerPaymentsTableCreateCompanionBuilder,
+    $$SiteOwnerPaymentsTableUpdateCompanionBuilder,
+    (SiteOwnerPayment, $$SiteOwnerPaymentsTableReferences),
+    SiteOwnerPayment,
+    PrefetchHooks Function({bool workSiteId})> {
+  $$SiteOwnerPaymentsTableTableManager(
+      _$AppDatabase db, $SiteOwnerPaymentsTable table)
+      : super(TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SiteOwnerPaymentsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SiteOwnerPaymentsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SiteOwnerPaymentsTableAnnotationComposer(
+                  $db: db, $table: table),
+          updateCompanionCallback: ({
+            Value<String> syncStatus = const Value.absent(),
+            Value<int?> serverVersion = const Value.absent(),
+            Value<String?> lastSyncedAt = const Value.absent(),
+            Value<String?> lastSyncError = const Value.absent(),
+            Value<String> id = const Value.absent(),
+            Value<String> contractorId = const Value.absent(),
+            Value<String> workSiteId = const Value.absent(),
+            Value<String> clientRequestId = const Value.absent(),
+            Value<int> amountPaise = const Value.absent(),
+            Value<String> paymentDate = const Value.absent(),
+            Value<String> paymentMethod = const Value.absent(),
+            Value<String?> note = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            Value<String> createdAt = const Value.absent(),
+            Value<String> updatedAt = const Value.absent(),
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SiteOwnerPaymentsCompanion(
+            syncStatus: syncStatus,
+            serverVersion: serverVersion,
+            lastSyncedAt: lastSyncedAt,
+            lastSyncError: lastSyncError,
+            id: id,
+            contractorId: contractorId,
+            workSiteId: workSiteId,
+            clientRequestId: clientRequestId,
+            amountPaise: amountPaise,
+            paymentDate: paymentDate,
+            paymentMethod: paymentMethod,
+            note: note,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          createCompanionCallback: ({
+            Value<String> syncStatus = const Value.absent(),
+            Value<int?> serverVersion = const Value.absent(),
+            Value<String?> lastSyncedAt = const Value.absent(),
+            Value<String?> lastSyncError = const Value.absent(),
+            required String id,
+            required String contractorId,
+            required String workSiteId,
+            required String clientRequestId,
+            required int amountPaise,
+            required String paymentDate,
+            required String paymentMethod,
+            Value<String?> note = const Value.absent(),
+            Value<int> version = const Value.absent(),
+            required String createdAt,
+            required String updatedAt,
+            Value<int> rowid = const Value.absent(),
+          }) =>
+              SiteOwnerPaymentsCompanion.insert(
+            syncStatus: syncStatus,
+            serverVersion: serverVersion,
+            lastSyncedAt: lastSyncedAt,
+            lastSyncError: lastSyncError,
+            id: id,
+            contractorId: contractorId,
+            workSiteId: workSiteId,
+            clientRequestId: clientRequestId,
+            amountPaise: amountPaise,
+            paymentDate: paymentDate,
+            paymentMethod: paymentMethod,
+            note: note,
+            version: version,
+            createdAt: createdAt,
+            updatedAt: updatedAt,
+            rowid: rowid,
+          ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (
+                    e.readTable<$SiteOwnerPaymentsTable, SiteOwnerPayment>(
+                        table),
+                    $$SiteOwnerPaymentsTableReferences(db, table, e)
+                  ))
+              .toList(),
+          prefetchHooksCallback: ({workSiteId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins: <
+                  T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic>>(state) {
+                if (workSiteId) {
+                  state = state.withJoin(
+                    currentTable: table,
+                    currentColumn: table.workSiteId,
+                    referencedTable:
+                        $$SiteOwnerPaymentsTableReferences._workSiteIdTable(db),
+                    referencedColumn: $$SiteOwnerPaymentsTableReferences
+                        ._workSiteIdTable(db)
+                        .id,
+                  ) as T;
+                }
+
+                return state;
+              },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ));
+}
+
+typedef $$SiteOwnerPaymentsTableProcessedTableManager = ProcessedTableManager<
+    _$AppDatabase,
+    $SiteOwnerPaymentsTable,
+    SiteOwnerPayment,
+    $$SiteOwnerPaymentsTableFilterComposer,
+    $$SiteOwnerPaymentsTableOrderingComposer,
+    $$SiteOwnerPaymentsTableAnnotationComposer,
+    $$SiteOwnerPaymentsTableCreateCompanionBuilder,
+    $$SiteOwnerPaymentsTableUpdateCompanionBuilder,
+    (SiteOwnerPayment, $$SiteOwnerPaymentsTableReferences),
+    SiteOwnerPayment,
+    PrefetchHooks Function({bool workSiteId})>;
 typedef $$SyncQueueEntriesTableCreateCompanionBuilder
     = SyncQueueEntriesCompanion Function({
   required String id,
@@ -20182,6 +21452,8 @@ class $AppDatabaseManager {
       $$PaymentAllocationsTableTableManager(_db, _db.paymentAllocations);
   $$AuditLogsTableTableManager get auditLogs =>
       $$AuditLogsTableTableManager(_db, _db.auditLogs);
+  $$SiteOwnerPaymentsTableTableManager get siteOwnerPayments =>
+      $$SiteOwnerPaymentsTableTableManager(_db, _db.siteOwnerPayments);
   $$SyncQueueEntriesTableTableManager get syncQueueEntries =>
       $$SyncQueueEntriesTableTableManager(_db, _db.syncQueueEntries);
   $$SyncMetadataEntriesTableTableManager get syncMetadataEntries =>
