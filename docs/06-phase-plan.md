@@ -93,7 +93,7 @@ flowchart LR
 
 ---
 
-## Phase 5: Business Logic, Reports & Full Integration
+## Phase 5: Business Logic, Reports & Full Integration *(Code Complete — Awaiting SDK Verification & User Approval)*
 
 - **Objective:** Connect all 28 screens end-to-end to real Drift + Supabase repositories and implement all business rules, settlements, and PDF/Excel exports.
 - **Tasks:**
@@ -114,7 +114,7 @@ flowchart LR
 
 ---
 
-## Phase 6: QA, Hardening, Android APK & iOS Build Configuration
+## Phase 6: QA, Hardening, Android APK & iOS Build Configuration *(Docs & Config Complete — Awaiting Flutter SDK to Compile & Run Tests)*
 
 - **Objective:** Verify quality across Android & iOS layouts, fix all warnings/bugs, produce installable Android APK, finalize iOS Xcode config, and deliver complete documentation.
 - **Tasks:**

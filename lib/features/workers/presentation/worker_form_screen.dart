@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_enums.dart';
+import '../../../core/database/database_providers.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/big_button.dart';
 
-/// Screens 07 & 08 — Add Worker / Edit Worker Form (shared clean widget).
-class WorkerFormScreen extends StatefulWidget {
+/// Screens 07 & 08 — Add Worker / Edit Worker Form (wired to Drift repository).
+class WorkerFormScreen extends ConsumerStatefulWidget {
   const WorkerFormScreen({super.key, this.workerId});
 
   final String? workerId;
@@ -14,10 +18,10 @@ class WorkerFormScreen extends StatefulWidget {
   bool get isEditing => workerId != null;
 
   @override
-  State<WorkerFormScreen> createState() => _WorkerFormScreenState();
+  ConsumerState<WorkerFormScreen> createState() => _WorkerFormScreenState();
 }
 
-class _WorkerFormScreenState extends State<WorkerFormScreen> {
+class _WorkerFormScreenState extends ConsumerState<WorkerFormScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
@@ -25,11 +29,40 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
   final _workerRateController = TextEditingController();
   WorkerType _workerType = WorkerType.painter;
   bool _isActive = true;
+  bool _isSaving = false;
+  bool _loadedExisting = false;
 
   int get _commissionPaise {
-    final customer = MoneyUtils.parseRupeesToPaise(_customerRateController.text) ?? 0;
-    final worker = MoneyUtils.parseRupeesToPaise(_workerRateController.text) ?? 0;
+    final customer =
+        MoneyUtils.parseRupeesToPaise(_customerRateController.text) ?? 0;
+    final worker =
+        MoneyUtils.parseRupeesToPaise(_workerRateController.text) ?? 0;
     return customer - worker;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isEditing) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadWorker());
+    }
+  }
+
+  Future<void> _loadWorker() async {
+    if (_loadedExisting || widget.workerId == null) return;
+    final repo = ref.read(paintTrackRepositoryProvider);
+    final w = await repo.getWorkerById(widget.workerId!);
+    if (w == null || !mounted) return;
+    setState(() {
+      _loadedExisting = true;
+      _nameController.text = w.fullName;
+      _phoneController.text = w.phone ?? '';
+      _customerRateController.text = (w.customerRatePaise / 100).toStringAsFixed(0);
+      _workerRateController.text = (w.workerRatePaise / 100).toStringAsFixed(0);
+      _workerType =
+          w.workerType == 'helper' ? WorkerType.helper : WorkerType.painter;
+      _isActive = w.isActive;
+    });
   }
 
   @override
@@ -41,18 +74,50 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false) || _isSaving) return;
     if (_commissionPaise < 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.errRateCommission)),
       );
       return;
     }
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.comingInNextPhase)),
-    );
+
+    setState(() => _isSaving = true);
+    const uuid = Uuid();
+    final repo = ref.read(paintTrackRepositoryProvider);
+    final contractorId = ref.read(activeContractorIdProvider);
+
+    try {
+      await repo.saveWorker(
+        id: widget.workerId ?? uuid.v4(),
+        contractorId: contractorId,
+        fullName: _nameController.text,
+        phone: _phoneController.text,
+        workerType: _workerType,
+        customerRatePaise:
+            MoneyUtils.parseRupeesToPaise(_customerRateController.text)!,
+        workerRatePaise:
+            MoneyUtils.parseRupeesToPaise(_workerRateController.text)!,
+        isActive: _isActive,
+        isNew: !widget.isEditing,
+        mutationId: uuid.v4(),
+        rateHistoryId: uuid.v4(),
+        auditId: uuid.v4(),
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.savedLocally)),
+      );
+      context.pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
   }
 
   @override
@@ -110,7 +175,8 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _customerRateController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                     labelText: l10n.customerRate,
                     prefixText: '₹ ',
@@ -125,7 +191,8 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
                 const SizedBox(height: 14),
                 TextFormField(
                   controller: _workerRateController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                     labelText: l10n.workerRate,
                     prefixText: '₹ ',
@@ -180,6 +247,7 @@ class _WorkerFormScreenState extends State<WorkerFormScreen> {
                 BigButton(
                   label: l10n.actionSave,
                   icon: Icons.save_rounded,
+                  isLoading: _isSaving,
                   onPressed: _save,
                 ),
               ],

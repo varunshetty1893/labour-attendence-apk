@@ -1,20 +1,25 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:uuid/uuid.dart';
+import '../../../core/database/database_providers.dart';
 import '../../../core/widgets/big_button.dart';
 
-/// Screen 11 — Add Customer.
-class AddCustomerScreen extends StatefulWidget {
+/// Screen 11 — Add Customer (wired to Drift repository).
+class AddCustomerScreen extends ConsumerStatefulWidget {
   const AddCustomerScreen({super.key});
 
   @override
-  State<AddCustomerScreen> createState() => _AddCustomerScreenState();
+  ConsumerState<AddCustomerScreen> createState() => _AddCustomerScreenState();
 }
 
-class _AddCustomerScreenState extends State<AddCustomerScreen> {
+class _AddCustomerScreenState extends ConsumerState<AddCustomerScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
   final _phoneController = TextEditingController();
   final _notesController = TextEditingController();
+  bool _isSaving = false;
 
   @override
   void dispose() {
@@ -24,12 +29,35 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
     super.dispose();
   }
 
-  void _save() {
-    if (!(_formKey.currentState?.validate() ?? false)) return;
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.comingInNextPhase)),
-    );
+  Future<void> _save() async {
+    if (!(_formKey.currentState?.validate() ?? false) || _isSaving) return;
+    setState(() => _isSaving = true);
+    const uuid = Uuid();
+    final repo = ref.read(paintTrackRepositoryProvider);
+    final contractorId = ref.read(activeContractorIdProvider);
+
+    try {
+      await repo.saveCustomer(
+        id: uuid.v4(),
+        contractorId: contractorId,
+        fullName: _nameController.text,
+        phone: _phoneController.text,
+        notes: _notesController.text,
+        mutationId: uuid.v4(),
+      );
+      if (!mounted) return;
+      final l10n = AppLocalizations.of(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.savedLocally)),
+      );
+      context.pop();
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isSaving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.toString())),
+      );
+    }
   }
 
   @override
@@ -67,6 +95,7 @@ class _AddCustomerScreenState extends State<AddCustomerScreen> {
                 BigButton(
                   label: l10n.actionSave,
                   icon: Icons.save_rounded,
+                  isLoading: _isSaving,
                   onPressed: _save,
                 ),
               ],

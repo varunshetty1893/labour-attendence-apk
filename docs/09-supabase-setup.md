@@ -14,6 +14,7 @@ Open **SQL Editor → New Query** in the Supabase Dashboard and run these 3 file
 1. [supabase/migrations/202612200001_initial_schema.sql](../supabase/migrations/202612200001_initial_schema.sql)
 2. [supabase/migrations/202612200002_rls_policies.sql](../supabase/migrations/202612200002_rls_policies.sql)
 3. [supabase/migrations/202612200003_settlement_rpc.sql](../supabase/migrations/202612200003_settlement_rpc.sql)
+4. [supabase/migrations/202612200004_security_hardening_and_grants.sql](../supabase/migrations/202612200004_security_hardening_and_grants.sql)
 
 *(Optional: if you use the Supabase CLI later, run `supabase db push` instead.)*
 

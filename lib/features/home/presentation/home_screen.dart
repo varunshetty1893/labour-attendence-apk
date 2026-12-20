@@ -3,15 +3,16 @@ import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/database/database_providers.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/sync/sync_status_provider.dart';
 import '../../../core/utils/date_utils.dart';
 import '../../../core/utils/money_utils.dart';
 import '../../../core/widgets/big_button.dart';
 import '../../../core/widgets/summary_card.dart';
 import '../../../core/widgets/sync_status_banner.dart';
+import '../../../core/sync/sync_status_provider.dart';
 
-/// Screen 05 — Home Dashboard.
+/// Screen 05 — Home Dashboard (wired to live Drift worker & site counts).
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -19,6 +20,19 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final syncInfo = ref.watch(syncStatusProvider);
+    final workersCount = ref
+            .watch(workersStreamProvider)
+            .valueOrNull
+            ?.where((w) => w.isActive)
+            .length ??
+        0;
+    final activeSitesCount = ref
+            .watch(workSitesStreamProvider)
+            .valueOrNull
+            ?.where((s) => s.status == 'active')
+            .length ??
+        0;
+
     final now = DateTime.now();
     final localeCode = Localizations.localeOf(context).languageCode;
 
@@ -79,14 +93,14 @@ class HomeScreen extends ConsumerWidget {
               children: [
                 SummaryCard(
                   label: l10n.totalWorkers,
-                  value: '0',
+                  value: '$workersCount',
                   icon: Icons.groups_rounded,
                   accentColor: AppColors.primary,
                   onTap: () => context.go(AppRoutes.workers),
                 ),
                 SummaryCard(
                   label: l10n.activeWorkSites,
-                  value: '0',
+                  value: '$activeSitesCount',
                   icon: Icons.home_work_rounded,
                   accentColor: AppColors.primary,
                   onTap: () => context.push(AppRoutes.workSites),
